@@ -20,7 +20,7 @@ Autor: Jan Summe
 | `02-protonenuebergaenge/` | Protonenübergänge | Säure-Base-Reaktionen (React-Build) | [öffnen](https://jsumme.github.io/oberstufe-chemie/02-protonenuebergaenge/) |
 | `03-redoxreaktionen/` | Redoxreaktionen | Lern-App Redoxreaktionen | [öffnen](https://jsumme.github.io/oberstufe-chemie/03-redoxreaktionen/) |
 | `03-redoxreaktionen/elektrochemie/` | | Lern-App Elektrochemie | [öffnen](https://jsumme.github.io/oberstufe-chemie/03-redoxreaktionen/elektrochemie/) |
-| `04-elektrolyse/` | Elektrolyse | Lern-App Elektrolyse inkl. Faraday-Gesetze | [öffnen](https://jsumme.github.io/oberstufe-chemie/04-elektrolyse/) |
+| `04-elektrolyse/` | Elektrolyse | Lern-App Elektrolyse inkl. Faraday-Gesetze und Korrosion | [öffnen](https://jsumme.github.io/oberstufe-chemie/04-elektrolyse/) |
 
 Die Startseite (`index.html`) verlinkt alle Apps.
 
