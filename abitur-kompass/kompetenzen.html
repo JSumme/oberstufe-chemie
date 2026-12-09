@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="de" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kompetenzen | Chemie-Abitur-Kompass GSIS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="kompass.js"></script>
+    <link rel="stylesheet" href="kompass.css">
+</head>
+<body class="min-h-screen flex flex-col bg-white text-gsis-dark selection:bg-gsis-sage selection:text-gsis-dark">
+
+    <header id="site-header"></header>
+
+    <main class="flex-grow bg-gsis-ice/35">
+
+        <!-- FILTERLEISTE: OBERTHEMA, UNTERTHEMA, STATUS, SUCHE -->
+        <section class="no-print bg-white border-b border-gsis-ice">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
+
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-gsis-green">Themen- und Lernzielfilter</div>
+                        <p class="text-xs sm:text-sm text-gsis-dark/75 mt-0.5">
+                            Wähle ein übergeordnetes Thema, grenze nach Lernstatus ein oder suche gezielt nach Fachbegriffen:
+                        </p>
+                    </div>
+                    <div id="filter-result-summary" class="text-xs font-bold text-gsis-dark bg-gsis-ice/70 border border-gsis-sage/50 px-3 py-1.5 rounded-lg self-start sm:self-auto"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-3 bg-gsis-ice/35 p-3.5 sm:p-4 rounded-2xl border border-gsis-sage/50">
+
+                    <!-- 1. Übergeordnetes Thema -->
+                    <div class="xl:col-span-4 relative" id="category-dropdown-wrapper">
+                        <label id="category-dropdown-label" class="block text-[11px] font-bold uppercase tracking-wider text-gsis-dark/75 mb-1">1. Übergeordnetes Thema</label>
+                        <button type="button" id="category-dropdown-btn" onclick="toggleDropdown('category')" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="category-dropdown-label"
+                                class="w-full flex items-center justify-between gap-2 rounded-xl bg-white border border-gsis-sage/80 hover:border-gsis-green focus:border-gsis-green focus:outline-none focus:ring-2 focus:ring-gsis-green/25 px-3.5 py-2.5 text-left transition-colors">
+                            <div class="min-w-0 flex-1">
+                                <div id="category-selected-title" class="text-xs sm:text-sm font-bold text-gsis-dark truncate"></div>
+                                <div id="category-selected-meta" class="text-[11px] text-gsis-dark/65 truncate"></div>
+                            </div>
+                            <svg id="category-chevron" class="w-4 h-4 text-gsis-dark shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                        <div id="category-dropdown-menu" role="listbox" class="hidden absolute left-0 right-0 mt-1.5 z-30 bg-white rounded-2xl border border-gsis-sage/80 shadow-xl py-1.5 max-h-80 overflow-y-auto"></div>
+                    </div>
+
+                    <!-- 2. Unterthema -->
+                    <div class="xl:col-span-4 relative" id="topic-dropdown-wrapper">
+                        <label id="topic-dropdown-label" class="block text-[11px] font-bold uppercase tracking-wider text-gsis-dark/75 mb-1">2. Unterthema</label>
+                        <button type="button" id="topic-dropdown-btn" onclick="toggleDropdown('topic')" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="topic-dropdown-label"
+                                class="w-full flex items-center justify-between gap-2 rounded-xl bg-white border border-gsis-sage/80 hover:border-gsis-green focus:border-gsis-green focus:outline-none focus:ring-2 focus:ring-gsis-green/25 px-3.5 py-2.5 text-left transition-colors">
+                            <div class="min-w-0 flex-1">
+                                <div id="topic-selected-title" class="text-xs sm:text-sm font-bold text-gsis-dark truncate"></div>
+                                <div id="topic-selected-meta" class="text-[11px] text-gsis-dark/65 truncate"></div>
+                            </div>
+                            <svg id="topic-chevron" class="w-4 h-4 text-gsis-dark shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                        <div id="topic-dropdown-menu" role="listbox" class="hidden absolute left-0 right-0 mt-1.5 z-30 bg-white rounded-2xl border border-gsis-sage/80 shadow-xl py-1.5 max-h-80 overflow-y-auto"></div>
+                    </div>
+
+                    <!-- 3. Lernstatus -->
+                    <div class="xl:col-span-2">
+                        <span class="block text-[11px] font-bold uppercase tracking-wider text-gsis-dark/75 mb-1">3. Lernstatus</span>
+                        <div class="grid grid-cols-3 rounded-xl bg-white p-1 border border-gsis-sage/80 h-[46px]" role="group" aria-label="Lernzielstatus filtern">
+                            <button type="button" id="filter-all" onclick="setStatus('all')">Alle</button>
+                            <button type="button" id="filter-open" onclick="setStatus('open')">Offen</button>
+                            <button type="button" id="filter-done" onclick="setStatus('done')">Erreicht</button>
+                        </div>
+                    </div>
+
+                    <!-- 4. Stichwortsuche -->
+                    <div class="xl:col-span-2">
+                        <label for="goal-search-input" class="block text-[11px] font-bold uppercase tracking-wider text-gsis-dark/75 mb-1">4. Stichwortsuche</label>
+                        <div class="relative h-[46px]">
+                            <svg class="w-4 h-4 text-gsis-dark/50 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                            <input type="text" id="goal-search-input" oninput="setSearch(this.value)" placeholder="Begriff suchen..."
+                                   class="w-full h-full rounded-xl bg-white border border-gsis-sage/80 hover:border-gsis-green focus:border-gsis-green focus:outline-none focus:ring-2 focus:ring-gsis-green/25 pl-9 pr-8 text-xs sm:text-sm font-medium text-gsis-dark placeholder:text-gsis-dark/45 transition-colors">
+                            <button type="button" id="clear-search-btn" onclick="setSearch('', true)" aria-label="Suchbegriff löschen"
+                                    class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-gsis-ice text-gsis-dark hover:bg-gsis-sage/60 items-center justify-center text-xs font-bold">×</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="active-filter-chips" class="hidden flex-wrap items-center gap-2 pt-0.5"></div>
+            </div>
+        </section>
+
+        <!-- ABHAKBARE LERNZIELE -->
+        <section id="lernziele" class="py-10 sm:py-12 scroll-mt-4">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+
+                <div id="topic-header-card" class="bg-white rounded-2xl p-6 sm:p-8 border border-gsis-sage/50 shadow-sm">
+                    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                        <div class="space-y-2">
+                            <span id="topic-category-badge" class="inline-block px-3 py-1 rounded-full bg-gsis-ice text-gsis-green text-xs font-bold"></span>
+                            <h2 id="topic-title" class="text-2xl sm:text-3xl font-bold text-gsis-dark"></h2>
+                            <p id="topic-focus" class="text-sm text-gsis-dark/80"></p>
+                            <div id="topic-exam-links"></div>
+                        </div>
+                        <div class="lg:w-[22rem] shrink-0 bg-gsis-ice/45 rounded-xl p-4 border border-gsis-sage/40">
+                            <div class="flex items-center justify-between text-sm font-bold text-gsis-dark mb-2 gap-3">
+                                <span id="progress-label"></span>
+                                <span id="progress-percent" class="text-gsis-green">0%</span>
+                            </div>
+                            <div class="w-full h-3 bg-white rounded-full overflow-hidden border border-gsis-sage/40">
+                                <div id="progress-bar" class="h-full bg-gsis-green transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                            <div class="no-print mt-3 flex items-center justify-between gap-3 text-xs">
+                                <button type="button" onclick="setScopeDone(true)" class="font-semibold text-gsis-green hover:underline">Alle in Auswahl abhaken</button>
+                                <button type="button" onclick="setScopeDone(false)" class="font-semibold text-gsis-dark/65 hover:text-gsis-dark hover:underline">Auswahl zurücksetzen</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="mb-5">
+                        <h3 id="goals-heading" class="text-xl font-bold text-gsis-dark"></h3>
+                        <p id="goals-subheading" class="text-sm text-gsis-dark/75"></p>
+                    </div>
+                    <div id="goals-container" class="space-y-8"></div>
+                </div>
+
+                <div id="topic-pagination-bar" class="no-print hidden flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-4 border-t border-gsis-sage/40">
+                    <button type="button" id="prev-topic-btn" onclick="navigateTopic(-1)" class="px-4 py-3 rounded-xl bg-white border border-gsis-sage/60 text-sm font-bold text-gsis-dark hover:border-gsis-green hover:bg-gsis-ice/30 transition-colors text-left"></button>
+                    <button type="button" id="next-topic-btn" onclick="navigateTopic(1)" class="px-4 py-3 rounded-xl bg-white border border-gsis-sage/60 text-sm font-bold text-gsis-dark hover:border-gsis-green hover:bg-gsis-ice/30 transition-colors text-right"></button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // =================================================================
+        // ZUSTAND (Oberthema und Unterthema stehen zusätzlich in der URL)
+        // =================================================================
+        const state = {
+            category: 'all',  // übergeordnetes Thema
+            topicId: 'all',   // Unterthema
+            status: 'all',    // all | open | done
+            query: '',
+            openDropdown: null
+        };
+
+        const activeTopic = () => (state.topicId === 'all' ? null : getTopic(state.topicId));
+        const scopeTopics = () => (activeTopic() ? [activeTopic()] : topicsIn(state.category));
+
+        function visibleGoals(topic) {
+            return topic.goals
+                .map((text, idx) => ({ text, idx, done: isDone(topic.id, idx) }))
+                .filter(g => state.status === 'all' || (state.status === 'done') === g.done);
+        }
+
+        function readUrl() {
+            const params = new URLSearchParams(location.search);
+            const topic = getTopic(params.get('thema'));
+            const category = params.get('bereich');
+            state.category = categoryOrder.includes(category) ? category : 'all';
+            state.topicId = topic ? topic.id : 'all';
+            if (topic && state.category !== 'all' && state.category !== topic.category) state.category = topic.category;
+        }
+
+        function writeUrl() {
+            const params = new URLSearchParams();
+            if (state.category !== 'all') params.set('bereich', state.category);
+            if (state.topicId !== 'all') params.set('thema', state.topicId);
+            const query = params.toString();
+            history.replaceState(null, '', query ? `?${query}` : location.pathname);
+        }
+
+        // =================================================================
+        // AKTIONEN
+        // =================================================================
+        function toggleGoal(topicId, idx) {
+            const key = goalKey(topicId, idx);
+            if (progress[key]) delete progress[key]; else progress[key] = true;
+            saveProgress();
+            renderPage();
+        }
+
+        function setGoals(topics, done) {
+            topics.forEach(t => t.goals.forEach((_, idx) => {
+                const key = goalKey(t.id, idx);
+                if (done) progress[key] = true; else delete progress[key];
+            }));
+            saveProgress();
+            renderPage();
+        }
+        const setTopicDone = (id, done) => setGoals([getTopic(id)], done);
+        const setScopeDone = done => setGoals(scopeTopics(), done);
+
+        function toggleDropdown(type) {
+            state.openDropdown = state.openDropdown === type ? null : type;
+            ['category', 'topic'].forEach(t => {
+                const open = state.openDropdown === t;
+                $(`${t}-dropdown-menu`).classList.toggle('hidden', !open);
+                $(`${t}-dropdown-btn`).setAttribute('aria-expanded', String(open));
+                $(`${t}-chevron`).classList.toggle('rotate-180', open);
+            });
+        }
+        function closeDropdowns() {
+            if (state.openDropdown) toggleDropdown(state.openDropdown);
+        }
+
+        function selectCategory(category) {
+            state.category = category;
+            state.topicId = 'all';
+            closeDropdowns();
+            writeUrl();
+            renderPage();
+        }
+
+        function selectTopic(topicId) {
+            state.topicId = topicId;
+            if (state.query.trim()) setSearch('', false, false);
+            closeDropdowns();
+            writeUrl();
+            renderPage();
+        }
+
+        function setStatus(status) {
+            state.status = status;
+            renderPage();
+        }
+
+        function setSearch(value, focus = false, render = true) {
+            state.query = value;
+            const input = $('goal-search-input');
+            if (input.value !== value) input.value = value;
+            const hasQuery = value.trim().length > 0;
+            $('clear-search-btn').classList.toggle('hidden', !hasQuery);
+            $('clear-search-btn').classList.toggle('flex', hasQuery);
+            if (focus) input.focus();
+            if (render) renderPage();
+        }
+
+        function resetAllFilters() {
+            state.category = 'all';
+            state.topicId = 'all';
+            state.status = 'all';
+            writeUrl();
+            setSearch('');
+        }
+
+        function navigateTopic(delta) {
+            const list = topicsIn(state.category);
+            const next = list[list.findIndex(t => t.id === state.topicId) + delta];
+            if (!next) return;
+            state.topicId = next.id;
+            writeUrl();
+            renderPage();
+            $('lernziele').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // =================================================================
+        // RENDERING
+        // =================================================================
+        function optionHtml({ selected, onclick, title, right, sub, percent, complete }) {
+            return `
+                <button type="button" role="option" aria-selected="${selected}" onclick="${onclick}"
+                        class="w-full px-3.5 py-2.5 text-left hover:bg-gsis-ice/50 transition-colors ${selected ? 'bg-gsis-ice/75' : ''}">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs sm:text-sm font-bold text-gsis-dark truncate flex items-center gap-2">
+                            <span class="truncate">${title}</span>
+                            ${selected ? '<span class="w-2 h-2 rounded-full bg-gsis-green shrink-0"></span>' : ''}
+                        </span>
+                        <span class="text-[11px] font-bold shrink-0 ${complete ? 'text-gsis-green' : 'text-gsis-dark/65'}">${right}</span>
+                    </div>
+                    <div class="text-[11px] text-gsis-dark/60 mt-0.5">${sub}</div>
+                    <div class="mt-1.5">${bar(percent)}</div>
+                </button>`;
+        }
+        const divider = '<div class="my-1 border-t border-gsis-ice"></div>';
+
+        function renderDropdowns() {
+            const all = stats(curriculumTopics);
+            $('category-dropdown-menu').innerHTML =
+                optionHtml({
+                    selected: state.category === 'all', onclick: "selectCategory('all')",
+                    title: 'Alle übergeordneten Themen', right: `${all.done}/${all.total}`,
+                    sub: `${cap(num(categoryOrder.length))} Themenbereiche (${all.percent}%)`,
+                    percent: all.percent, complete: isComplete(all)
+                }) + divider +
+                categoryOrder.map(cat => {
+                    const topics = topicsIn(cat), s = stats(topics);
+                    return optionHtml({
+                        selected: state.category === cat, onclick: `selectCategory('${cat}')`,
+                        title: escapeHtml(cat), right: `${s.done}/${s.total}`,
+                        sub: `${subtopicsLabel(topics.length)} (${s.percent}%)`,
+                        percent: s.percent, complete: isComplete(s)
+                    });
+                }).join('');
+
+            const catTopics = topicsIn(state.category), catStats = stats(catTopics);
+            $('category-selected-title').textContent = state.category === 'all' ? 'Alle übergeordneten Themen' : state.category;
+            $('category-selected-meta').textContent = state.category === 'all'
+                ? `${cap(num(categoryOrder.length))} Themenbereiche (${catStats.done}/${catStats.total} erreicht)`
+                : `${subtopicsLabel(catTopics.length)} (${catStats.done}/${catStats.total} erreicht)`;
+
+            $('topic-dropdown-menu').innerHTML =
+                optionHtml({
+                    selected: state.topicId === 'all', onclick: "selectTopic('all')",
+                    title: `Alle Unterthemen (${num(catTopics.length)})`, right: `${catStats.done}/${catStats.total}`,
+                    sub: 'Nach Unterthemen gegliedert anzeigen',
+                    percent: catStats.percent, complete: isComplete(catStats)
+                }) + divider +
+                catTopics.map(t => {
+                    const s = stats([t]);
+                    return optionHtml({
+                        selected: t.id === state.topicId, onclick: `selectTopic('${t.id}')`,
+                        title: escapeHtml(t.title), right: `${s.done}/${s.total}`,
+                        sub: escapeHtml(t.category), percent: s.percent, complete: isComplete(s)
+                    });
+                }).join('');
+
+            const topic = activeTopic();
+            $('topic-selected-title').textContent = topic ? topic.title : 'Alle Unterthemen';
+            $('topic-selected-meta').textContent = topic
+                ? reachedText(stats([topic]))
+                : `${subtopicsLabel(catTopics.length)} (${num(catStats.done, true)} von ${catStats.total} erreicht)`;
+        }
+
+        // Segment-Schalter für den Lernstatus (aktiver Button grün hinterlegt)
+        function segmentedClass(active) {
+            return active
+                ? 'rounded-lg text-xs font-bold bg-gsis-green text-white transition-colors'
+                : 'rounded-lg text-xs font-bold text-gsis-dark hover:bg-gsis-ice/60 transition-colors';
+        }
+
+        function renderStatusButtons() {
+            ['all', 'open', 'done'].forEach(key => { $(`filter-${key}`).className = segmentedClass(state.status === key); });
+        }
+
+        function renderFilterChips() {
+            const chip = (label, value, onclick, aria) => `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gsis-ice text-gsis-dark text-xs font-semibold border border-gsis-sage/60">
+                    <span>${label}: <strong>${escapeHtml(value)}</strong></span>
+                    <button type="button" onclick="${onclick}" class="hover:text-gsis-green font-bold" aria-label="${aria}">×</button>
+                </span>`;
+            const chips = [];
+            if (state.category !== 'all') chips.push(chip('Übergeordnetes Thema', state.category, "selectCategory('all')", 'Übergeordnetes Thema entfernen'));
+            if (activeTopic()) chips.push(chip('Unterthema', activeTopic().title, "selectTopic('all')", 'Unterthemen-Filter entfernen'));
+            if (state.status !== 'all') chips.push(chip('Status', state.status === 'open' ? 'Noch offen' : 'Bereits erreicht', "setStatus('all')", 'Statusfilter entfernen'));
+            if (state.query.trim()) chips.push(chip('Suche', `„${state.query.trim()}“`, "setSearch('', true)", 'Suchbegriff entfernen'));
+
+            const box = $('active-filter-chips');
+            box.classList.toggle('hidden', chips.length === 0);
+            box.classList.toggle('flex', chips.length > 0);
+            box.innerHTML = chips.length
+                ? chips.join('') + '<button type="button" onclick="resetAllFilters()" class="text-xs font-bold text-gsis-green hover:underline ml-1">Alle Filter zurücksetzen</button>'
+                : '';
+        }
+
+        function highlight(text, query) {
+            const safe = escapeHtml(text);
+            if (!query) return safe;
+            const pattern = escapeHtml(query).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            return safe.replace(new RegExp(`(${pattern})`, 'gi'), '<mark class="bg-gsis-gold/30 text-gsis-dark font-bold px-1 rounded">$1</mark>');
+        }
+
+        function goalCardHtml(topicId, g, query = '') {
+            const call = `toggleGoal('${topicId}', ${g.idx})`;
+            return `
+                <div onclick="${call}" role="checkbox" aria-checked="${g.done}" tabindex="0"
+                     onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();${call};}"
+                     class="goal-card cursor-pointer rounded-xl p-4 sm:p-5 border ${g.done ? 'bg-gsis-ice/55 border-gsis-green/60' : 'bg-white border-gsis-sage/50 hover:border-gsis-green'} shadow-sm flex items-start gap-4">
+                    <div class="mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition-colors ${g.done ? 'bg-gsis-green border-gsis-green text-white' : 'border-gsis-sage bg-white'}">
+                        ${g.done ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-gsis-dark/55 mb-1">Lernziel ${g.idx + 1}</div>
+                        <p class="text-sm sm:text-base leading-relaxed ${g.done ? 'text-gsis-dark/70 line-through' : 'text-gsis-dark font-medium'}">
+                            ${highlight(g.text, query)}
+                        </p>
+                    </div>
+                </div>`;
+        }
+        const goalListHtml = (topicId, goals, query) => goals.map(g => goalCardHtml(topicId, g, query)).join('');
+
+        // Verweise vom Unterthema auf die passenden IQB-Klausuren (Unterseite)
+        function examLinksHtml(topicId) {
+            const exams = examsForTopic(topicId);
+            if (!exams.length) return '';
+            return `
+                <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-gsis-gold">Übungsklausuren:</span>
+                    ${exams.map(e => `
+                        <a href="${examUrl(e.id)}"
+                           class="px-2.5 py-0.5 rounded-full border border-gsis-gold/50 bg-gsis-gold/10 text-gsis-dark text-[11px] font-semibold hover:bg-gsis-gold/25 transition-colors">
+                            ${escapeHtml(e.title)}
+                        </a>`).join('')}
+                </div>`;
+        }
+
+        function emptyStateHtml(text, buttonLabel, onclick) {
+            return `
+                <div class="bg-white rounded-2xl p-7 border border-gsis-sage/50 text-center space-y-3">
+                    <p class="text-sm sm:text-base font-bold text-gsis-dark">${text}</p>
+                    <button type="button" onclick="${onclick}" class="px-4 py-2 rounded-xl text-xs font-bold bg-gsis-ice text-gsis-dark hover:bg-gsis-sage/50 transition-colors">
+                        ${buttonLabel}
+                    </button>
+                </div>`;
+        }
+
+        function setHeader({ badge, title, focus, s, examLinks = '' }) {
+            $('topic-category-badge').textContent = badge;
+            $('topic-title').textContent = title;
+            $('topic-focus').textContent = focus;
+            $('topic-exam-links').innerHTML = examLinks;
+            $('progress-label').textContent = reachedText(s);
+            $('progress-percent').textContent = `${s.percent}%`;
+            $('progress-bar').style.width = `${s.percent}%`;
+        }
+
+        function topicArticleHtml(t, goals) {
+            const s = stats([t]);
+            return `
+                <article class="bg-white rounded-2xl p-5 sm:p-7 border border-gsis-sage/50 shadow-sm space-y-5">
+                    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-gsis-ice">
+                        <div class="space-y-1.5">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full bg-gsis-ice text-gsis-green text-xs font-bold">${escapeHtml(t.category)}</span>
+                                <button type="button" onclick="selectTopic('${t.id}')" class="no-print text-xs font-semibold text-gsis-dark/65 hover:text-gsis-green underline">Einzelansicht öffnen</button>
+                            </div>
+                            <h4 class="text-xl sm:text-2xl font-bold text-gsis-dark">${escapeHtml(t.title)}</h4>
+                            <p class="text-xs sm:text-sm text-gsis-dark/75">Schwerpunkte: ${escapeHtml(t.focus)}</p>
+                            ${examLinksHtml(t.id)}
+                        </div>
+                        <div class="lg:w-[19rem] shrink-0 bg-gsis-ice/45 rounded-xl p-3.5 border border-gsis-sage/40">
+                            <div class="flex items-center justify-between text-xs font-bold text-gsis-dark mb-1.5 gap-2">
+                                <span>${cap(num(s.done, true))} von ${num(s.total)} ${goalsDat(s.total)}</span>
+                                <span class="text-gsis-green">${s.percent}%</span>
+                            </div>
+                            ${bar(s.percent, { track: 'bg-white border border-gsis-sage/40', height: 'h-2.5' })}
+                            <div class="no-print mt-2.5 flex items-center justify-between gap-3 text-[11px]">
+                                <button type="button" onclick="setTopicDone('${t.id}', true)" class="font-semibold text-gsis-green hover:underline">Alle abhaken</button>
+                                <button type="button" onclick="setTopicDone('${t.id}', false)" class="font-semibold text-gsis-dark/65 hover:text-gsis-dark hover:underline">Zurücksetzen</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="space-y-3">${goalListHtml(t.id, goals)}</div>
+                </article>`;
+        }
+
+        function renderSearchResults(query) {
+            const q = query.toLowerCase();
+            const groups = scopeTopics()
+                .map(t => ({ topic: t, goals: visibleGoals(t).filter(g => `${g.text} ${t.title} ${t.category} ${t.focus}`.toLowerCase().includes(q)) }))
+                .filter(g => g.goals.length);
+            const count = groups.reduce((n, g) => n + g.goals.length, 0);
+
+            $('filter-result-summary').textContent = `Suchergebnisse: ${num(count)} ${goalsNom(count)}`;
+            $('goals-heading').textContent = `Suchergebnisse für „${query}“`;
+            $('goals-subheading').textContent = state.category === 'all'
+                ? 'Treffer gegliedert nach Unterthemen:'
+                : `Treffer im Themenbereich ${state.category} (gegliedert nach Unterthemen):`;
+
+            $('goals-container').innerHTML = count === 0
+                ? emptyStateHtml('Keine passenden Lernziele gefunden. Passe deinen Suchbegriff an oder setze die Filter zurück.', 'Filter zurücksetzen', 'resetAllFilters()')
+                : groups.map(({ topic: t, goals }) => {
+                    const s = stats([t]);
+                    return `
+                        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-gsis-sage/50 shadow-sm space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-gsis-ice">
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                                        <span class="px-2.5 py-0.5 rounded-full bg-gsis-ice text-gsis-green text-[11px] font-bold">${escapeHtml(t.category)}</span>
+                                        <span class="text-xs font-semibold text-gsis-dark/60">${num(goals.length)} Treffer</span>
+                                    </div>
+                                    <h4 class="text-lg sm:text-xl font-bold text-gsis-dark">${escapeHtml(t.title)}</h4>
+                                </div>
+                                <div class="text-xs font-bold text-gsis-dark/70">Fortschritt im Unterthema: ${s.done}/${s.total} (${s.percent}%)</div>
+                            </div>
+                            <div class="space-y-3">${goalListHtml(t.id, goals, query)}</div>
+                        </div>`;
+                }).join('');
+        }
+
+        function renderCategoryView() {
+            const topics = topicsIn(state.category);
+            const isAll = state.category === 'all';
+            setHeader({
+                badge: `Übergeordnetes Thema: ${isAll ? 'Alle Themenbereiche' : state.category}`,
+                title: isAll ? 'Alle Abiturthemen nach Unterthemen' : state.category,
+                focus: isAll
+                    ? `Übersicht aller ${topics.length} Unterthemen der Qualifikationsphase (11.1 bis 12.1).`
+                    : `Alle ${num(topics.length)} ${subtopics(topics.length)} im Themenbereich ${state.category} im Überblick.`,
+                s: stats(topics)
+            });
+
+            let visibleCount = 0;
+            const sections = topics.map(t => {
+                const goals = visibleGoals(t);
+                visibleCount += goals.length;
+                return goals.length ? topicArticleHtml(t, goals) : '';
+            }).filter(Boolean);
+
+            $('filter-result-summary').textContent = `${subtopicsLabel(topics.length)} • ${num(visibleCount)} ${goalsNom(visibleCount)}`;
+            $('goals-heading').textContent = isAll
+                ? 'Lernziele aller Themenbereiche (nach Unterthemen gegliedert)'
+                : `Lernziele im Themenbereich ${state.category} (nach Unterthemen gegliedert)`;
+            $('goals-subheading').textContent = state.status === 'all'
+                ? 'Hake die Lernziele direkt im jeweiligen Unterthema ab, sobald du die Inhalte sicher beherrschst:'
+                : `Gefilterte Ansicht nach Status (${num(visibleCount)} ${goalsNom(visibleCount)} angezeigt):`;
+
+            $('goals-container').innerHTML = sections.length
+                ? sections.join('')
+                : emptyStateHtml(state.status === 'open'
+                    ? 'In dieser Auswahl sind bereits alle Lernziele erreicht.'
+                    : 'In dieser Auswahl wurde noch kein Lernziel als erreicht markiert.', 'Alle Lernziele anzeigen', "setStatus('all')");
+        }
+
+        function renderTopicView(topic) {
+            setHeader({
+                badge: `Übergeordnetes Thema: ${topic.category}`,
+                title: topic.title,
+                focus: `Inhaltliche Schwerpunkte: ${topic.focus}`,
+                s: stats([topic]),
+                examLinks: examLinksHtml(topic.id)
+            });
+
+            const goals = visibleGoals(topic);
+            $('filter-result-summary').textContent = `Unterthema: ${num(goals.length)} ${goalsNom(goals.length)}`;
+            $('goals-heading').textContent = `Lernziele zum Unterthema ${topic.title}`;
+            $('goals-subheading').textContent = state.status === 'all'
+                ? 'Hake die Lernziele ab, sobald du die Inhalte sicher beherrschst:'
+                : `Gefilterte Ansicht (${num(goals.length, true)} von ${num(topic.goals.length)} ${goalsDat(topic.goals.length)} angezeigt):`;
+
+            $('goals-container').innerHTML = goals.length
+                ? `<div class="space-y-3.5">${goalListHtml(topic.id, goals)}</div>`
+                : emptyStateHtml(state.status === 'open'
+                    ? 'Du hast bereits alle Lernziele in diesem Unterthema erreicht.'
+                    : 'In diesem Unterthema wurde noch kein Lernziel als erreicht markiert.', 'Alle Lernziele im Unterthema anzeigen', "setStatus('all')");
+
+            const list = topicsIn(state.category);
+            const i = list.findIndex(t => t.id === topic.id);
+            const setNav = (btn, target, label, endLabel) => {
+                btn.disabled = !target;
+                btn.classList.toggle('opacity-45', !target);
+                btn.classList.toggle('cursor-not-allowed', !target);
+                btn.textContent = target ? `${label}: ${target.title}` : endLabel;
+            };
+            setNav($('prev-topic-btn'), list[i - 1], 'Vorheriges Unterthema', 'Erstes Unterthema erreicht');
+            setNav($('next-topic-btn'), list[i + 1], 'Nächstes Unterthema', 'Letztes Unterthema erreicht');
+        }
+
+        function renderPage() {
+            renderDropdowns();
+            renderStatusButtons();
+            renderFilterChips();
+
+            const query = state.query.trim();
+            const topic = activeTopic();
+            const showPagination = !query && Boolean(topic);
+            $('topic-header-card').classList.toggle('hidden', Boolean(query));
+            $('topic-pagination-bar').classList.toggle('hidden', !showPagination);
+            $('topic-pagination-bar').classList.toggle('flex', showPagination);
+
+            if (query) renderSearchResults(query);
+            else if (topic) renderTopicView(topic);
+            else renderCategoryView();
+        }
+
+        // Dropdowns bei Klick außerhalb oder Escape schließen
+        document.addEventListener('click', event => {
+            if (!state.openDropdown) return;
+            const inside = ['category-dropdown-wrapper', 'topic-dropdown-wrapper'].some(id => $(id).contains(event.target));
+            if (!inside) closeDropdowns();
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') closeDropdowns();
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderSiteHeader('kompetenzen', 'Kompetenzen für das Chemie-Abitur');
+            loadProgress();
+            readUrl();
+            renderPage();
+        });
+    </script>
+</body>
+</html>

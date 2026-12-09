@@ -21,6 +21,7 @@ Autor: Jan Summe
 | `03-redoxreaktionen/` | Redoxreaktionen | Lern-App Redoxreaktionen | [öffnen](https://jsumme.github.io/oberstufe-chemie/03-redoxreaktionen/) |
 | `03-redoxreaktionen/elektrochemie/` | | Lern-App Elektrochemie | [öffnen](https://jsumme.github.io/oberstufe-chemie/03-redoxreaktionen/elektrochemie/) |
 | `04-elektrolyse/` | Elektrolyse | Lern-App Elektrolyse inkl. Faraday-Gesetze und Korrosion | [öffnen](https://jsumme.github.io/oberstufe-chemie/04-elektrolyse/) |
+| `abitur-kompass/` | Abiturvorbereitung | Lernziel-Tracker (11.1–12.1), Kompetenzen zum Abhaken, IQB-Übungsklausuren mit Hinweisen (Links zum IQB-Aufgabenpool) | [öffnen](https://jsumme.github.io/oberstufe-chemie/abitur-kompass/) |
 | `live/` | Im Unterricht | Quiz und Exit Ticket im eigenen Tempo, Beameransicht mit Live-Auswertung (`?board`); Fragen und Antworten in einer privaten Google-Tabelle | [öffnen](https://jsumme.github.io/oberstufe-chemie/live/) |
 
 Die Startseite (`index.html`) verlinkt alle Apps.
