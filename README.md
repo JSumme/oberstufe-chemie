@@ -21,7 +21,7 @@ Autor: Jan Summe
 | `03-redoxreaktionen/` | Redoxreaktionen | Lern-App Redoxreaktionen | [öffnen](https://jsumme.github.io/oberstufe-chemie/03-redoxreaktionen/) |
 | `03-redoxreaktionen/elektrochemie/` | | Lern-App Elektrochemie | [öffnen](https://jsumme.github.io/oberstufe-chemie/03-redoxreaktionen/elektrochemie/) |
 | `04-elektrolyse/` | Elektrolyse | Lern-App Elektrolyse inkl. Faraday-Gesetze und Korrosion | [öffnen](https://jsumme.github.io/oberstufe-chemie/04-elektrolyse/) |
-| `live/` | Im Unterricht | Live-Quiz und Exit Ticket, von der Tafel gesteuert (`?board`); Fragen und Antworten in einer privaten Google-Tabelle | [öffnen](https://jsumme.github.io/oberstufe-chemie/live/) |
+| `live/` | Im Unterricht | Quiz und Exit Ticket im eigenen Tempo, Beameransicht mit Live-Auswertung (`?board`); Fragen und Antworten in einer privaten Google-Tabelle | [öffnen](https://jsumme.github.io/oberstufe-chemie/live/) |
 
 Die Startseite (`index.html`) verlinkt alle Apps.
 
@@ -56,7 +56,7 @@ Hinweis: Die Apps prüfen Antworten im Browser. Die Lösungen stehen daher im Qu
 
 ## Live-Quiz und Exit Ticket (`live/`)
 
-Die Seite `live/` sendet Antworten an ein Google-Apps-Script im Schulkonto, das sie in eine private Google-Tabelle schreibt (Tabs „Fragen“, „Antworten“, „Einstellungen“). Fragen, richtige Antworten, Lehrer-PIN und Schülernamen stehen nur in der Tabelle, nicht im Repo. Die Tafelansicht (`live/?board`) braucht die Lehrer-PIN und zeigt Antworten ohne Namen; nur die Rangliste nach dem Quiz zeigt Namen. In `live/index.html` steht lediglich die Adresse der Web-App (`SKRIPT_URL`); Schreibzugriff ist nur mit dem Sitzungscode von der Tafel möglich.
+Die Seite `live/` sendet Antworten an ein Google-Apps-Script im Schulkonto, das sie in eine private Google-Tabelle schreibt (Tabs „Fragen“, „Antworten“, „Einstellungen“). Fragen, richtige Antworten, Lehrer-PIN und Schülernamen stehen nur in der Tabelle, nicht im Repo. Die Schülerinnen und Schüler bearbeiten alle Fragen im eigenen Tempo und geben einmal ab; je Sitzung entsteht ein eigener Tab mit einer Zeile pro Person. Die Beameransicht (`live/?board`) braucht die Lehrer-PIN und zeigt alle Antworten ohne Namen. In `live/index.html` steht lediglich die Adresse der Web-App (`SKRIPT_URL`); Schreibzugriff ist nur mit dem Sitzungscode von der Tafel möglich.
 
 ## Lizenz
 
