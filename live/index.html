@@ -202,6 +202,11 @@
                 if (ui) { ui.knopf.disabled = false; meldung(ui.info, t); } else { lsSet('live_login', { code: '', name: name }); anmeldung(t); }
                 return;
             }
+            if (!Array.isArray(r.quiz)) {
+                var alt = 'Das Apps Script ist noch die alte Version. Bitte sag deiner Lehrkraft Bescheid.';
+                if (ui) { ui.knopf.disabled = false; meldung(ui.info, alt); } else anmeldung(alt);
+                return;
+            }
             S.code = code; S.name = name; S.sitzung = r.sitzung; S.quiz = r.quiz; S.exit = r.exit;
             lsSet('live_login', { code: code, name: name });
             S.stand = lsGet(standKey(), null) || { pos: 0, quiz: r.quiz.map(function () { return 0; }), exit: r.exit.map(function (x) { return x.typ === 'text' ? '' : 0; }), ergebnis: null };
@@ -418,6 +423,12 @@
         var erstes = B.letzte === '';
         B.letzte = sig;
         kopfBeamer(d);
+        if (d.aktiv === undefined) {
+            return zeige(karte([
+                el('h2', { cls: 'text-2xl md:text-3xl font-black mb-2', text: 'Alte Script-Version aktiv' }),
+                el('p', { cls: 'text-gray-600', text: 'Die Web-App antwortet noch mit der ersten Version. Füge im Apps-Script-Editor den neuen Code ein, speichere und stelle ihn bereit: Bereitstellen → Bereitstellungen verwalten → Bearbeiten (Stift) → Version: Neue Version → Bereitstellen. Danach diese Seite neu laden.' })
+            ]));
+        }
         if (!d.aktiv) {
             return zeige(karte([
                 el('h2', { cls: 'text-2xl md:text-3xl font-black mb-2', text: 'Keine Sitzung aktiv' }),
