@@ -21,6 +21,7 @@ Autor: Jan Summe
 | `03-redoxreaktionen/` | Redoxreaktionen | Lern-App Redoxreaktionen | [öffnen](https://jsumme.github.io/oberstufe-chemie/03-redoxreaktionen/) |
 | `03-redoxreaktionen/elektrochemie/` | | Lern-App Elektrochemie | [öffnen](https://jsumme.github.io/oberstufe-chemie/03-redoxreaktionen/elektrochemie/) |
 | `04-elektrolyse/` | Elektrolyse | Lern-App Elektrolyse inkl. Faraday-Gesetze und Korrosion | [öffnen](https://jsumme.github.io/oberstufe-chemie/04-elektrolyse/) |
+| `live/` | Im Unterricht | Live-Quiz und Exit Ticket, von der Tafel gesteuert (`?board`); Fragen und Antworten in einer privaten Google-Tabelle | [öffnen](https://jsumme.github.io/oberstufe-chemie/live/) |
 
 Die Startseite (`index.html`) verlinkt alle Apps.
 
@@ -53,9 +54,9 @@ Das Repo ist **öffentlich**. Deshalb gehören hier nicht hinein:
 
 Hinweis: Die Apps prüfen Antworten im Browser. Die Lösungen stehen daher im Quelltext jeder Seite. Für Übungsmaterial ist das unproblematisch.
 
-## Fortschritt erfassen (optional, geplant)
+## Live-Quiz und Exit Ticket (`live/`)
 
-Soll eine App Ergebnisse sammeln, sendet sie diese an ein Google-Apps-Script im Schulkonto, das sie in eine private Google-Tabelle schreibt. In der App und im Repo stehen keine Schülerdaten. Die Lernenden geben nur ein Kürzel ein; die Zuordnung Kürzel → Name liegt getrennt im Schulkonto.
+Die Seite `live/` sendet Antworten an ein Google-Apps-Script im Schulkonto, das sie in eine private Google-Tabelle schreibt (Tabs „Fragen“, „Antworten“, „Einstellungen“). Fragen, richtige Antworten, Lehrer-PIN und Schülernamen stehen nur in der Tabelle, nicht im Repo. Die Tafelansicht (`live/?board`) braucht die Lehrer-PIN und zeigt Antworten ohne Namen; nur die Rangliste nach dem Quiz zeigt Namen. In `live/index.html` steht lediglich die Adresse der Web-App (`SKRIPT_URL`); Schreibzugriff ist nur mit dem Sitzungscode von der Tafel möglich.
 
 ## Lizenz
 

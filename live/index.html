@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduApp: Live-Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@1.45.0/dist/umd/lucide.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { primary: '#3d7c47', secondary: '#8bb29c', light: '#dfeae3', accent: '#b6964a', bgcolor: '#f4f8f6' },
+                    borderRadius: { '3xl': '1.5rem', '4xl': '2rem' }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f4f8f6; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+        .fade { animation: fadeIn .35s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+        .btn-tap { transition: all .2s ease-in-out; }
+        .btn-tap:active { transform: scale(.96); }
+        .btn-tap:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+        .field { width: 100%; background: #fff; border: 2px solid #e5e7eb; border-radius: .9rem; padding: .75rem .95rem; outline: none; transition: border-color .2s, box-shadow .2s; font-size: 1.05rem; }
+        .field:focus { border-color: #3d7c47; box-shadow: 0 0 0 3px rgba(61,124,71,.15); }
+        textarea.field { min-height: 96px; resize: vertical; line-height: 1.45; }
+        /* Antwortfarben: vier gut unterscheidbare Töne, zusätzlich Buchstabe und Form */
+        .opt-1 { --c: #b4472f; } .opt-2 { --c: #2f5fa8; } .opt-3 { --c: #a6781f; } .opt-4 { --c: #3d7c47; }
+        .opt { background: var(--c); color: #fff; border-radius: 1.1rem; padding: 1rem 1.1rem; font-weight: 700; display: flex; align-items: center; gap: .8rem; text-align: left; min-height: 64px; }
+        .opt .sym { width: 2.2rem; height: 2.2rem; flex-shrink: 0; border-radius: .7rem; background: rgba(255,255,255,.22); display: flex; align-items: center; justify-content: center; font-size: 1.05rem; }
+        .opt.gewaehlt { outline: 4px solid #1f2937; outline-offset: 3px; }
+        .opt.blass { opacity: .35; }
+        .wahl { background: #fff; border: 2px solid #dfeae3; color: #2f6137; border-radius: 1rem; padding: .8rem 1rem; font-weight: 600; text-align: left; display: flex; gap: .7rem; align-items: center; width: 100%; }
+        .wahl.aktiv { border-color: #3d7c47; background: #eaf3ec; }
+        .bar-bg { background: #eef2ef; border-radius: .8rem; overflow: hidden; height: 2.6rem; }
+        .bar { height: 100%; transition: width .6s ease; display: flex; align-items: center; padding: 0 .8rem; color: #fff; font-weight: 800; white-space: nowrap; }
+        .karte { background: #fff; border-radius: 1rem; padding: .85rem 1rem; box-shadow: 0 1px 3px rgba(0,0,0,.06); border-left: 5px solid #b6964a; }
+        .ring { transition: stroke-dashoffset 1s linear; }
+        @media (prefers-reduced-motion: reduce) { .fade, .bar, .ring { animation: none !important; transition: none !important; } }
+    </style>
+</head>
+<body class="text-gray-800 min-h-screen flex flex-col">
+
+    <header class="bg-primary text-white py-3 md:py-4 px-4 md:px-6 rounded-b-3xl shadow-lg">
+        <div class="max-w-5xl mx-auto flex items-center justify-between gap-3">
+            <h1 class="text-lg md:text-2xl font-bold flex items-center gap-2">
+                <i data-lucide="radio" class="w-6 h-6 md:w-7 md:h-7"></i>
+                <span id="kopfTitel">Live-Quiz</span>
+            </h1>
+            <div id="kopfInfo" class="text-sm md:text-base font-semibold flex items-center gap-3"></div>
+        </div>
+    </header>
+
+    <main class="flex-grow p-4 md:p-6">
+        <div id="app" class="max-w-5xl mx-auto"></div>
+    </main>
+
+    <footer class="text-center text-xs text-gray-400 pb-4 px-4">Chemie Oberstufe · Jan Summe · CC BY-SA 4.0</footer>
+
+<script>
+(function () {
+    'use strict';
+
+    /* ================= KONFIGURATION =================
+       Hier die Adresse der Web-App aus Google Apps Script eintragen
+       (Bereitstellen → Web-App → URL, endet auf /exec).
+       Zum Testen geht auch ?api=<URL> in der Adresszeile. */
+    var SKRIPT_URL = '';
+
+    var params = new URLSearchParams(location.search);
+    if (params.get('api')) SKRIPT_URL = params.get('api');
+    var TAFEL = params.has('board') || params.has('tafel');
+    var POLL_MS = TAFEL ? 1500 : 2500;
+
+    var app = document.getElementById('app');
+    var kopfInfo = document.getElementById('kopfInfo');
+    var SYM = ['▲', '◆', '●', '■'];
+    var BUCHST = ['A', 'B', 'C', 'D'];
+
+    /* ================= Hilfen ================= */
+    function el(tag, attrs, kinder) {
+        var n = document.createElement(tag);
+        if (attrs) Object.keys(attrs).forEach(function (k) {
+            if (k === 'text') n.textContent = attrs[k];
+            else if (k === 'cls') n.className = attrs[k];
+            else if (k.indexOf('on') === 0) n.addEventListener(k.slice(2), attrs[k]);
+            else n.setAttribute(k, attrs[k]);
+        });
+        (kinder || []).forEach(function (c) { if (c != null) n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+        return n;
+    }
+    function icon(name, cls) { return el('i', { 'data-lucide': name, cls: cls || 'w-5 h-5' }); }
+    function zeige(knoten) {
+        app.textContent = '';
+        var w = el('div', { cls: 'fade' }, [knoten]);
+        app.appendChild(w);
+        if (window.lucide) lucide.createIcons();
+    }
+    function karte(kinder, extra) { return el('div', { cls: 'bg-white rounded-3xl shadow-sm p-5 md:p-7 ' + (extra || '') }, kinder); }
+    function knopf(text, onclick, art, iconName) {
+        var cls = art === 'sek'
+            ? 'btn-tap bg-white border-2 border-light text-primary font-bold rounded-2xl px-5 py-3 inline-flex items-center gap-2'
+            : 'btn-tap bg-primary text-white font-bold rounded-2xl px-5 py-3 inline-flex items-center gap-2 shadow-md';
+        return el('button', { type: 'button', cls: cls, onclick: onclick }, [iconName ? icon(iconName) : null, text]);
+    }
+    function lsGet(k, std) { try { var v = localStorage.getItem(k); return v == null ? std : JSON.parse(v); } catch (e) { return std; } }
+    function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* privat-Modus */ } }
+    function ssGet(k) { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }
+    function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { /* egal */ } }
+
+    function geraeteId() {
+        var id = lsGet('live_id', '');
+        if (!id) {
+            id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
+            lsSet('live_id', id);
+        }
+        return id;
+    }
+
+    function holen(p) {
+        var qs = Object.keys(p).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(p[k]); }).join('&');
+        return fetch(SKRIPT_URL + (SKRIPT_URL.indexOf('?') >= 0 ? '&' : '?') + qs, { cache: 'no-store' }).then(function (r) { return r.json(); });
+    }
+    function senden(obj) {
+        // text/plain vermeidet die CORS-Vorabfrage, die Apps Script nicht beantwortet
+        return fetch(SKRIPT_URL, { method: 'POST', body: JSON.stringify(obj) }).then(function (r) { return r.json(); });
+    }
+
+    if (!SKRIPT_URL) {
+        zeige(karte([
+            el('h2', { cls: 'text-2xl font-black mb-2', text: 'Noch nicht eingerichtet' }),
+            el('p', { cls: 'text-gray-600', text: 'In dieser Seite fehlt noch die Adresse des Google Apps Script (SKRIPT_URL in index.html).' })
+        ]));
+        return;
+    }
+
+    /* =====================================================================
+       SCHÜLERANSICHT
+       ===================================================================== */
+    var schueler = {
+        code: '', name: '', id: geraeteId(),
+        status: null, timer: null, fehlerZahl: 0, letzteAnsicht: ''
+    };
+
+    function schuelerStart() {
+        document.getElementById('kopfTitel').textContent = 'Live-Quiz';
+        var gespeichert = lsGet('live_login', null);
+        if (gespeichert && gespeichert.code && gespeichert.name) {
+            schueler.code = gespeichert.code; schueler.name = gespeichert.name;
+            schuelerPoll();
+        } else {
+            anmeldung('');
+        }
+    }
+
+    function anmeldung(meldung) {
+        clearTimeout(schueler.timer);
+        schueler.letzteAnsicht = 'login';
+        kopfInfo.textContent = '';
+        var code = el('input', { cls: 'field text-center text-3xl font-black tracking-widest', inputmode: 'numeric', maxlength: '4', placeholder: '0000', id: 'inCode', autocomplete: 'off' });
+        var name = el('input', { cls: 'field', placeholder: 'Vor- und Nachname', id: 'inName', maxlength: '40', autocomplete: 'name' });
+        var alt = lsGet('live_login', null);
+        if (alt && alt.name) name.value = alt.name;
+        var info = el('p', { cls: 'text-sm font-semibold min-h-[1.25rem] ' + (meldung ? 'text-red-700' : 'text-gray-500'), text: meldung || '' });
+        var los = knopf('Mitmachen', function () {
+            var c = code.value.replace(/\D/g, '');
+            var n = name.value.trim();
+            if (c.length !== 4) { info.className = 'text-sm font-semibold text-red-700'; info.textContent = 'Der Code hat vier Ziffern. Er steht vorne an der Tafel.'; return; }
+            if (n.length < 2) { info.className = 'text-sm font-semibold text-red-700'; info.textContent = 'Bitte gib deinen Namen ein.'; return; }
+            los.disabled = true; info.className = 'text-sm font-semibold text-gray-500'; info.textContent = 'Verbinde …';
+            senden({ a: 'beitreten', code: c, name: n, id: schueler.id }).then(function (r) {
+                if (!r.ok) {
+                    los.disabled = false; info.className = 'text-sm font-semibold text-red-700';
+                    info.textContent = r.fehler === 'code' || r.fehler === 'keine Sitzung' ? 'Diesen Code gibt es gerade nicht. Schau noch einmal an die Tafel.' : 'Das hat nicht geklappt: ' + r.fehler;
+                    return;
+                }
+                schueler.code = c; schueler.name = n;
+                lsSet('live_login', { code: c, name: n });
+                schuelerPoll();
+            }).catch(function () { los.disabled = false; info.className = 'text-sm font-semibold text-red-700'; info.textContent = 'Keine Verbindung. Prüfe dein Internet und versuche es noch einmal.'; });
+        }, null, 'log-in');
+        [code, name].forEach(function (f) { f.addEventListener('keydown', function (e) { if (e.key === 'Enter') los.click(); }); });
+        zeige(el('div', { cls: 'max-w-md mx-auto' }, [karte([
+            el('h2', { cls: 'text-2xl md:text-3xl font-black mb-1', text: 'Mitmachen' }),
+            el('p', { cls: 'text-gray-600 mb-5', text: 'Gib den Code von der Tafel und deinen Namen ein.' }),
+            el('label', { cls: 'block font-bold mb-1', 'for': 'inCode', text: 'Code' }), code,
+            el('label', { cls: 'block font-bold mb-1 mt-4', 'for': 'inName', text: 'Name' }), name,
+            el('div', { cls: 'mt-5 flex items-center gap-3 flex-wrap' }, [los, info])
+        ])]));
+        code.focus();
+    }
+
+    function schuelerPoll() {
+        clearTimeout(schueler.timer);
+        holen({ a: 'status', code: schueler.code }).then(function (s) {
+            schueler.fehlerZahl = 0;
+            if (!s.ok) {
+                if (s.fehler === 'code' || s.fehler === 'keine Sitzung') { lsSet('live_login', { code: '', name: schueler.name }); anmeldung('Die Sitzung wurde beendet oder neu gestartet. Gib den neuen Code ein.'); return; }
+            } else {
+                schueler.status = s;
+                schuelerZeichnen(s);
+            }
+            schueler.timer = setTimeout(schuelerPoll, POLL_MS + Math.random() * 600);
+        }).catch(function () {
+            schueler.fehlerZahl++;
+            if (schueler.fehlerZahl === 3) kopfInfo.textContent = 'Verbindung wackelt …';
+            schueler.timer = setTimeout(schuelerPoll, POLL_MS * 2);
+        });
+    }
+
+    function kopfSchueler() {
+        kopfInfo.textContent = '';
+        kopfInfo.appendChild(el('span', { cls: 'hidden sm:inline opacity-90', text: schueler.name }));
+        kopfInfo.appendChild(el('button', { type: 'button', cls: 'btn-tap bg-white/20 rounded-xl px-3 py-1.5 text-sm', text: 'Abmelden', onclick: function () { lsSet('live_login', { code: '', name: schueler.name }); anmeldung(''); } }));
+    }
+
+    function schuelerZeichnen(s) {
+        kopfSchueler();
+        var schluessel = s.sitzung + '|' + s.phase + '|' + s.nr;
+        var antwortKey = 'live_a_' + s.sitzung + '_' + s.nr;
+        var exitKey = 'live_x_' + s.sitzung;
+
+        if (s.phase === 'frage') {
+            var meine = lsGet(antwortKey, null);
+            var ansicht = schluessel + '|' + (meine || '') + '|' + (s.restMs > 0 ? 'l' : 'x');
+            if (ansicht === schueler.letzteAnsicht) return;
+            schueler.letzteAnsicht = ansicht;
+            var opts = el('div', { cls: 'grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4' });
+            s.frage.antworten.forEach(function (a, i) {
+                var b = el('button', { type: 'button', cls: 'opt btn-tap opt-' + (i + 1) + (meine ? (meine === i + 1 ? ' gewaehlt' : ' blass') : '') }, [
+                    el('span', { cls: 'sym', text: SYM[i], 'aria-hidden': 'true' }), el('span', { text: a })
+                ]);
+                b.setAttribute('aria-label', 'Antwort ' + BUCHST[i] + ': ' + a);
+                if (meine || s.restMs <= 0) b.disabled = true;
+                b.addEventListener('click', function () { antworten(s, i + 1); });
+                opts.appendChild(b);
+            });
+            var hinweis = meine ? 'Antwort gespeichert. Warte auf die Auflösung.' : (s.restMs <= 0 ? 'Die Zeit ist abgelaufen.' : 'Tippe auf deine Antwort.');
+            zeige(karte([
+                el('p', { cls: 'text-sm font-bold text-primary uppercase tracking-wide', text: 'Frage ' + s.nr + ' von ' + s.anzahl }),
+                el('h2', { cls: 'text-xl md:text-2xl font-black mt-1', text: s.frage.text }),
+                opts,
+                el('p', { cls: 'mt-4 font-semibold ' + (meine ? 'text-primary' : 'text-gray-600'), id: 'hinweis', text: hinweis })
+            ]));
+            return;
+        }
+
+        if (s.phase === 'aufloesung') {
+            var mw = lsGet(antwortKey, null);
+            var ans2 = schluessel + '|' + (mw || '');
+            if (ans2 === schueler.letzteAnsicht) return;
+            schueler.letzteAnsicht = ans2;
+            var ok = mw === s.richtig;
+            var kopf = !mw
+                ? el('div', { cls: 'rounded-2xl p-4 bg-gray-100 font-bold flex items-center gap-2' }, [icon('clock'), 'Diesmal keine Antwort abgegeben.'])
+                : el('div', { cls: 'rounded-2xl p-4 font-bold flex items-center gap-2 ' + (ok ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800') }, [icon(ok ? 'check-circle-2' : 'x-circle'), ok ? 'Richtig!' : 'Leider falsch.']);
+            zeige(karte([
+                el('p', { cls: 'text-sm font-bold text-primary uppercase tracking-wide', text: 'Frage ' + s.nr + ' von ' + s.anzahl }),
+                el('h2', { cls: 'text-xl md:text-2xl font-black mt-1 mb-4', text: s.frage.text }),
+                kopf,
+                el('p', { cls: 'mt-4 text-gray-700' }, ['Richtige Antwort: ', el('strong', { text: BUCHST[s.richtig - 1] + ' – ' + s.frage.antworten[s.richtig - 1] })])
+            ]));
+            return;
+        }
+
+        if (s.phase === 'exit') {
+            var erledigt = lsGet(exitKey, false);
+            var ans3 = schluessel + '|' + erledigt;
+            if (ans3 === schueler.letzteAnsicht) return;
+            schueler.letzteAnsicht = ans3;
+            if (erledigt) {
+                zeige(warten('check-circle-2', 'Danke!', 'Dein Exit Ticket ist abgegeben.'));
+                return;
+            }
+            exitFormular(s, exitKey);
+            return;
+        }
+
+        if (schluessel === schueler.letzteAnsicht) return;
+        schueler.letzteAnsicht = schluessel;
+        if (s.phase === 'lobby') zeige(warten('users', 'Du bist dabei, ' + schueler.name + '!', 'Gleich geht es los. Schau nach vorn.'));
+        else if (s.phase === 'rangliste') zeige(warten('trophy', 'Rangliste', 'Schau nach vorn an die Tafel.'));
+        else if (s.phase === 'ende') zeige(warten('flag', 'Fertig', 'Die Runde ist beendet. Danke fürs Mitmachen!'));
+        else zeige(warten('hourglass', 'Bitte warten', 'Gleich geht es weiter.'));
+    }
+
+    function warten(ic, titel, text) {
+        return el('div', { cls: 'max-w-md mx-auto' }, [karte([
+            el('div', { cls: 'w-16 h-16 rounded-2xl bg-light text-primary flex items-center justify-center mx-auto mb-4' }, [icon(ic, 'w-8 h-8')]),
+            el('h2', { cls: 'text-2xl font-black text-center', text: titel }),
+            el('p', { cls: 'text-gray-600 text-center mt-2', text: text })
+        ], 'text-center')]);
+    }
+
+    function antworten(s, wahl) {
+        var key = 'live_a_' + s.sitzung + '_' + s.nr;
+        if (lsGet(key, null)) return;
+        lsSet(key, wahl);
+        schueler.letzteAnsicht = '';
+        schuelerZeichnen(s);
+        senden({ a: 'antwort', code: schueler.code, name: schueler.name, id: schueler.id, nr: s.nr, wahl: wahl }).then(function (r) {
+            if (!r.ok) {
+                lsSet(key, null);
+                schueler.letzteAnsicht = '';
+                schuelerZeichnen(s);
+                var h = document.getElementById('hinweis');
+                if (h) { h.className = 'mt-4 font-semibold text-red-700'; h.textContent = r.fehler || 'Nicht gespeichert.'; }
+            }
+        }).catch(function () {
+            lsSet(key, null);
+            schueler.letzteAnsicht = '';
+            schuelerZeichnen(s);
+            var h = document.getElementById('hinweis');
+            if (h) { h.className = 'mt-4 font-semibold text-red-700'; h.textContent = 'Keine Verbindung – tippe noch einmal.'; }
+        });
+    }
+
+    function exitFormular(s, exitKey) {
+        var werte = s.exit.map(function () { return null; });
+        var info = el('p', { cls: 'text-sm font-semibold min-h-[1.25rem] text-red-700' });
+        var abgeben = knopf('Abgeben', function () {
+            var fehlt = s.exit.some(function (it, i) { return it.typ === 'auswahl' ? !werte[i] : !String(werte[i] || '').trim(); });
+            if (fehlt) { info.textContent = 'Bitte beantworte alle Fragen.'; return; }
+            abgeben.disabled = true; info.className = 'text-sm font-semibold text-gray-500'; info.textContent = 'Sende …';
+            senden({ a: 'exit', code: schueler.code, name: schueler.name, id: schueler.id, antworten: werte }).then(function (r) {
+                if (!r.ok) { abgeben.disabled = false; info.className = 'text-sm font-semibold text-red-700'; info.textContent = r.fehler || 'Nicht gespeichert.'; return; }
+                lsSet(exitKey, true);
+                schueler.letzteAnsicht = '';
+                schuelerZeichnen(s);
+            }).catch(function () { abgeben.disabled = false; info.className = 'text-sm font-semibold text-red-700'; info.textContent = 'Keine Verbindung. Versuche es noch einmal.'; });
+        }, null, 'send');
+        var inhalt = [el('p', { cls: 'text-sm font-bold text-primary uppercase tracking-wide', text: 'Exit Ticket' }),
+            el('h2', { cls: 'text-xl md:text-2xl font-black mt-1', text: 'Was nimmst du mit?' })];
+        var bloecke = el('div');
+        s.exit.forEach(function (it, i) {
+            var block = el('div', { cls: 'mt-5' }, [el('p', { cls: 'font-bold mb-2' }, [el('span', { cls: 'text-primary mr-1', text: (i + 1) + '.' }), it.text])]);
+            if (it.typ === 'auswahl') {
+                var gruppe = el('div', { cls: 'grid gap-2', role: 'radiogroup', 'aria-label': it.text });
+                it.antworten.forEach(function (a, j) {
+                    var b = el('button', { type: 'button', cls: 'wahl btn-tap', role: 'radio', 'aria-checked': 'false' }, [
+                        el('span', { cls: 'w-7 h-7 rounded-lg bg-light text-primary font-black flex items-center justify-center flex-shrink-0', text: BUCHST[j] }), el('span', { text: a })
+                    ]);
+                    b.addEventListener('click', function () {
+                        werte[i] = j + 1;
+                        Array.prototype.forEach.call(gruppe.children, function (x, k) { x.classList.toggle('aktiv', k === j); x.setAttribute('aria-checked', k === j ? 'true' : 'false'); });
+                    });
+                    gruppe.appendChild(b);
+                });
+                block.appendChild(gruppe);
+            } else {
+                var t = el('textarea', { cls: 'field', maxlength: '500', placeholder: 'Ich habe … gewählt, weil …', 'aria-label': it.text });
+                t.addEventListener('input', function () { werte[i] = t.value; });
+                block.appendChild(t);
+            }
+            bloecke.appendChild(block);
+        });
+        inhalt.push(bloecke, el('div', { cls: 'mt-6 flex items-center gap-3 flex-wrap' }, [abgeben, info]));
+        zeige(el('div', { cls: 'max-w-2xl mx-auto' }, [karte(inhalt)]));
+    }
+
+    /* =====================================================================
+       TAFELANSICHT (?board)
+       ===================================================================== */
+    var tafel = { pin: ssGet('live_pin'), status: null, erg: null, timer: null, ansicht: '', autoAufgeloest: {}, ranglisteHolen: false };
+
+    function tafelStart() {
+        document.getElementById('kopfTitel').textContent = 'Live-Quiz · Tafel';
+        if (!tafel.pin) { pinEingabe(''); return; }
+        tafelPoll();
+    }
+
+    function pinEingabe(meldung) {
+        clearTimeout(tafel.timer);
+        kopfInfo.textContent = '';
+        var pin = el('input', { cls: 'field text-center text-2xl font-black tracking-widest', type: 'password', inputmode: 'numeric', placeholder: 'PIN', autocomplete: 'off' });
+        var info = el('p', { cls: 'text-sm font-semibold min-h-[1.25rem] text-red-700', text: meldung || '' });
+        var los = knopf('Weiter', function () {
+            var v = pin.value.trim();
+            if (!v) return;
+            los.disabled = true;
+            holen({ a: 'ergebnis', pin: v }).then(function (r) {
+                if (!r.ok && /PIN/.test(r.fehler || '')) { los.disabled = false; info.textContent = 'Die PIN stimmt nicht.'; return; }
+                tafel.pin = v; ssSet('live_pin', v);
+                tafelPoll();
+            }).catch(function () { los.disabled = false; info.textContent = 'Keine Verbindung zum Apps Script.'; });
+        }, null, 'lock-open');
+        pin.addEventListener('keydown', function (e) { if (e.key === 'Enter') los.click(); });
+        zeige(el('div', { cls: 'max-w-md mx-auto' }, [karte([
+            el('h2', { cls: 'text-2xl font-black mb-1', text: 'Tafelansicht' }),
+            el('p', { cls: 'text-gray-600 mb-5', text: 'Lehrer-PIN aus dem Tab „Einstellungen“ der Google-Tabelle.' }),
+            pin, el('div', { cls: 'mt-5 flex items-center gap-3' }, [los, info])
+        ])]));
+        pin.focus();
+    }
+
+    function steuern(befehl, extra) {
+        var obj = { a: 'steuern', pin: tafel.pin, befehl: befehl };
+        Object.keys(extra || {}).forEach(function (k) { obj[k] = extra[k]; });
+        return senden(obj).then(function (r) {
+            if (!r.ok) { alert('Das hat nicht geklappt: ' + r.fehler); return; }
+            tafel.ansicht = '';
+            clearTimeout(tafel.timer);
+            tafelPoll();
+        }).catch(function () { alert('Keine Verbindung zum Apps Script.'); });
+    }
+
+    function tafelPoll() {
+        clearTimeout(tafel.timer);
+        Promise.all([
+            holen({ a: 'status', pin: tafel.pin }),
+            holen(tafel.ranglisteHolen ? { a: 'ergebnis', pin: tafel.pin, rangliste: 1 } : { a: 'ergebnis', pin: tafel.pin })
+        ]).then(function (res) {
+            var s = res[0], e = res[1];
+            if (!e.ok && /PIN/.test(e.fehler || '')) { tafel.pin = ''; ssSet('live_pin', ''); pinEingabe('Die PIN stimmt nicht mehr.'); return; }
+            tafel.status = s.ok ? s : null;
+            tafel.erg = e.ok ? e : null;
+            tafelZeichnen();
+            tafel.timer = setTimeout(tafelPoll, POLL_MS);
+        }).catch(function () {
+            kopfInfo.textContent = 'Verbindung wackelt …';
+            tafel.timer = setTimeout(tafelPoll, POLL_MS * 2);
+        });
+    }
+
+    function kopfTafel(s, e) {
+        kopfInfo.textContent = '';
+        if (s && e && s.phase !== 'ende') {
+            kopfInfo.appendChild(el('span', { cls: 'bg-white/20 rounded-xl px-3 py-1.5' }, ['Code ', el('strong', { cls: 'text-lg tracking-widest', text: e.code })]));
+        }
+        if (e) kopfInfo.appendChild(el('span', { cls: 'flex items-center gap-1' }, [icon('users', 'w-4 h-4'), String(e.teilnehmer || 0)]));
+        kopfInfo.appendChild(el('button', { type: 'button', cls: 'btn-tap bg-white/20 rounded-xl px-3 py-1.5 text-sm', text: 'Neue Sitzung', onclick: function () {
+            if (!s || confirm('Neue Sitzung starten? Es gibt dann einen neuen Code, die Teilnehmenden müssen sich neu anmelden.')) steuern('start');
+        } }));
+        if (window.lucide) lucide.createIcons();
+    }
+
+    function schuelerLink() { return location.origin + location.pathname; }
+
+    function tafelZeichnen() {
+        var s = tafel.status, e = tafel.erg;
+        kopfTafel(s, e);
+        if (!s) {
+            if (tafel.ansicht === 'leer') return;
+            tafel.ansicht = 'leer';
+            zeige(karte([
+                el('h2', { cls: 'text-2xl md:text-3xl font-black mb-2', text: 'Keine Sitzung aktiv' }),
+                el('p', { cls: 'text-gray-600 mb-5', text: 'Starte eine Sitzung. Die Fragen kommen aus dem Tab „Fragen“ der Google-Tabelle.' }),
+                knopf('Sitzung starten', function () { steuern('start'); }, null, 'play')
+            ]));
+            return;
+        }
+        var ph = s.phase;
+        if (ph === 'lobby') return tafelLobby(s, e);
+        if (ph === 'frage') return tafelFrage(s, e);
+        if (ph === 'aufloesung') return tafelAufloesung(s, e);
+        if (ph === 'rangliste') return tafelRangliste(s, e);
+        if (ph === 'exit') return tafelExit(s, e);
+        if (ph === 'ende') return tafelEnde(s, e);
+    }
+
+    function tafelLobby(s, e) {
+        var k = 'lobby|' + e.code + '|' + e.teilnehmer;
+        if (tafel.ansicht === k) return;
+        tafel.ansicht = k;
+        zeige(karte([
+            el('p', { cls: 'text-lg text-gray-600', text: 'Öffne auf deinem Gerät:' }),
+            el('p', { cls: 'text-2xl md:text-4xl font-black text-primary break-all mt-1', text: schuelerLink().replace(/^https?:\/\//, '') }),
+            el('p', { cls: 'text-lg text-gray-600 mt-6', text: 'Code' }),
+            el('p', { cls: 'text-7xl md:text-9xl font-black tracking-widest', text: e.code }),
+            el('p', { cls: 'mt-6 text-xl font-bold flex items-center justify-center gap-2' }, [icon('users', 'w-6 h-6'), (e.teilnehmer || 0) + ' dabei']),
+            el('div', { cls: 'mt-8 flex justify-center gap-3 flex-wrap' }, [
+                knopf('Quiz starten (' + s.anzahl + ' Fragen)', function () { steuern('frage', { nr: 1 }); }, null, 'play'),
+                knopf('Direkt zum Exit Ticket', function () { steuern('exit'); }, 'sek', 'ticket')
+            ])
+        ], 'text-center'));
+    }
+
+    function optionenRaster(s, mitBalken, e) {
+        var raster = el('div', { cls: 'grid grid-cols-1 md:grid-cols-2 gap-3 mt-6' });
+        var summe = mitBalken ? (e.stimmen || []).slice(0, s.frage.antworten.length).reduce(function (a, b) { return a + b; }, 0) : 0;
+        s.frage.antworten.forEach(function (a, i) {
+            var cls = 'opt opt-' + (i + 1) + ' text-lg md:text-2xl min-h-[84px]';
+            if (mitBalken && s.richtig && s.richtig !== i + 1) cls += ' blass';
+            var kinder = [el('span', { cls: 'sym', text: SYM[i], 'aria-hidden': 'true' }), el('span', { cls: 'flex-grow', text: a })];
+            if (mitBalken) {
+                var n = (e.stimmen || [])[i] || 0;
+                kinder.push(el('span', { cls: 'text-2xl md:text-3xl font-black', text: String(n) }));
+                if (s.richtig === i + 1) kinder.push(icon('check-circle-2', 'w-8 h-8'));
+            }
+            raster.appendChild(el('div', { cls: cls }, kinder));
+        });
+        if (mitBalken) {
+            var bars = el('div', { cls: 'mt-6 grid gap-2' });
+            s.frage.antworten.forEach(function (a, i) {
+                var n = (e.stimmen || [])[i] || 0;
+                var pct = summe ? Math.round(100 * n / summe) : 0;
+                bars.appendChild(el('div', { cls: 'flex items-center gap-3' }, [
+                    el('span', { cls: 'w-6 font-black text-gray-500', text: BUCHST[i] }),
+                    el('div', { cls: 'bar-bg flex-grow' }, [el('div', { cls: 'bar opt-' + (i + 1), style: 'background:var(--c);width:' + Math.max(pct, n ? 6 : 0) + '%' + (n ? '' : ';padding:0'), text: n ? pct + ' %' : '' })])
+                ]));
+            });
+            return el('div', {}, [raster, bars]);
+        }
+        return raster;
+    }
+
+    function countdown(restMs, zeit) {
+        var r = 34, u = 2 * Math.PI * r;
+        var anteil = zeit ? restMs / (zeit * 1000) : 0;
+        var svg = '<svg viewBox="0 0 80 80" class="w-20 h-20 md:w-24 md:h-24" aria-hidden="true"><circle cx="40" cy="40" r="' + r + '" fill="none" stroke="#dfeae3" stroke-width="8"/>' +
+            '<circle class="ring" cx="40" cy="40" r="' + r + '" fill="none" stroke="#3d7c47" stroke-width="8" stroke-linecap="round" transform="rotate(-90 40 40)" stroke-dasharray="' + u.toFixed(1) + '" stroke-dashoffset="' + (u * (1 - anteil)).toFixed(1) + '"/>' +
+            '<text x="40" y="47" text-anchor="middle" font-size="22" font-weight="800" fill="#1f2937">' + Math.ceil(restMs / 1000) + '</text></svg>';
+        var w = el('div'); w.innerHTML = svg; // nur eigene Zahlen, keine fremden Daten
+        return w.firstChild;
+    }
+
+    function tafelFrage(s, e) {
+        var beantwortet = e.beantwortet || 0, tn = e.teilnehmer || 0;
+        var alleDa = tn > 0 && beantwortet >= tn;
+        if ((s.restMs <= 0 || alleDa) && !tafel.autoAufgeloest[s.sitzung + '_' + s.nr]) {
+            tafel.autoAufgeloest[s.sitzung + '_' + s.nr] = true;
+            setTimeout(function () { steuern('aufloesen'); }, alleDa ? 600 : 1500);
+        }
+        var k = 'frage|' + s.nr + '|' + Math.ceil(s.restMs / 1000) + '|' + beantwortet + '|' + tn;
+        if (tafel.ansicht === k) return;
+        var erste = tafel.ansicht.indexOf('frage|' + s.nr + '|') !== 0;
+        tafel.ansicht = k;
+        if (!erste) {
+            var cd = document.getElementById('cd'); if (cd) { cd.textContent = ''; cd.appendChild(countdown(s.restMs, s.frage.zeit)); }
+            var bz = document.getElementById('bz'); if (bz) bz.textContent = beantwortet + ' von ' + tn + ' haben geantwortet';
+            return;
+        }
+        zeige(karte([
+            el('div', { cls: 'flex items-start justify-between gap-4' }, [
+                el('div', {}, [
+                    el('p', { cls: 'text-base font-bold text-primary uppercase tracking-wide', text: 'Frage ' + s.nr + ' von ' + s.anzahl }),
+                    el('h2', { cls: 'text-2xl md:text-4xl font-black mt-1 leading-tight', text: s.frage.text })
+                ]),
+                el('div', { id: 'cd', cls: 'flex-shrink-0' }, [countdown(s.restMs, s.frage.zeit)])
+            ]),
+            optionenRaster(s, false),
+            el('div', { cls: 'mt-6 flex items-center justify-between gap-3 flex-wrap' }, [
+                el('p', { id: 'bz', cls: 'text-lg font-bold text-gray-700', text: beantwortet + ' von ' + tn + ' haben geantwortet' }),
+                knopf('Auflösen', function () { tafel.autoAufgeloest[s.sitzung + '_' + s.nr] = true; steuern('aufloesen'); }, null, 'eye')
+            ])
+        ]));
+    }
+
+    function tafelAufloesung(s, e) {
+        var k = 'aufl|' + s.nr + '|' + (e.stimmen || []).join(',');
+        if (tafel.ansicht === k) return;
+        tafel.ansicht = k;
+        var letzte = s.nr >= s.anzahl;
+        var richtigN = (e.stimmen || [])[s.richtig - 1] || 0;
+        zeige(karte([
+            el('p', { cls: 'text-base font-bold text-primary uppercase tracking-wide', text: 'Frage ' + s.nr + ' von ' + s.anzahl }),
+            el('h2', { cls: 'text-2xl md:text-4xl font-black mt-1 leading-tight', text: s.frage.text }),
+            optionenRaster(s, true, e),
+            el('p', { cls: 'mt-5 text-lg font-bold text-gray-700', text: richtigN + ' von ' + (e.beantwortet || 0) + ' Antworten richtig' }),
+            el('div', { cls: 'mt-6 flex justify-end gap-3 flex-wrap' }, letzte ? [
+                knopf('Rangliste', function () { tafel.ranglisteHolen = true; steuern('rangliste'); }, 'sek', 'trophy'),
+                knopf('Exit Ticket starten', function () { steuern('exit'); }, null, 'ticket')
+            ] : [
+                knopf('Nächste Frage', function () { steuern('frage', { nr: s.nr + 1 }); }, null, 'arrow-right')
+            ])
+        ]));
+    }
+
+    function tafelRangliste(s, e) {
+        tafel.ranglisteHolen = true;
+        var liste = e.rangliste || [];
+        var k = 'rang|' + JSON.stringify(liste);
+        if (tafel.ansicht === k) return;
+        tafel.ansicht = k;
+        var ol = el('ol', { cls: 'mt-6 grid gap-3' });
+        if (!liste.length) ol.appendChild(el('li', { cls: 'text-gray-500', text: 'Noch keine Punkte.' }));
+        liste.forEach(function (p, i) {
+            ol.appendChild(el('li', { cls: 'flex items-center gap-4 bg-bgcolor rounded-2xl p-4 text-xl md:text-2xl font-bold' }, [
+                el('span', { cls: 'w-10 h-10 rounded-xl flex items-center justify-center font-black text-white ' + (i === 0 ? 'bg-accent' : 'bg-primary'), text: String(i + 1) }),
+                el('span', { cls: 'flex-grow', text: p.name }),
+                el('span', { cls: 'text-gray-500 text-base font-semibold', text: p.richtig + ' richtig' }),
+                el('span', { cls: 'font-black', text: String(p.punkte) })
+            ]));
+        });
+        zeige(karte([
+            el('h2', { cls: 'text-3xl md:text-4xl font-black flex items-center gap-3' }, [icon('trophy', 'w-9 h-9 text-accent'), 'Rangliste']),
+            el('p', { cls: 'text-gray-600 mt-1', text: 'Punkte für richtige Antworten, schnelle Antworten bringen mehr.' }),
+            ol,
+            el('div', { cls: 'mt-6 flex justify-end' }, [knopf('Exit Ticket starten', function () { tafel.ranglisteHolen = false; steuern('exit'); }, null, 'ticket')])
+        ]));
+    }
+
+    function tafelExit(s, e) {
+        var ex = e.exit || { abgegeben: 0, zaehl: {}, texte: [] };
+        var k = 'exit|' + JSON.stringify(ex) + '|' + e.teilnehmer;
+        if (tafel.ansicht === k) return;
+        tafel.ansicht = k;
+        var inhalt = [
+            el('div', { cls: 'flex items-center justify-between gap-3 flex-wrap' }, [
+                el('h2', { cls: 'text-3xl md:text-4xl font-black flex items-center gap-3' }, [icon('ticket', 'w-9 h-9 text-primary'), 'Exit Ticket']),
+                el('p', { cls: 'text-xl font-bold', text: ex.abgegeben + ' von ' + (e.teilnehmer || 0) + ' abgegeben' })
+            ])
+        ];
+        var texte = [];
+        (s.exit || []).forEach(function (it, i) {
+            var nr = i + 1;
+            if (it.typ === 'auswahl') {
+                var z = (ex.zaehl && ex.zaehl[nr]) || it.antworten.map(function () { return 0; });
+                var summe = z.reduce(function (a, b) { return a + b; }, 0);
+                var max = Math.max.apply(null, z.concat([0]));
+                var block = el('div', { cls: 'mt-6' }, [el('p', { cls: 'text-lg md:text-xl font-bold mb-3' }, [el('span', { cls: 'text-primary mr-1', text: nr + '.' }), it.text])]);
+                it.antworten.forEach(function (a, j) {
+                    var n = z[j] || 0, pct = summe ? Math.round(100 * n / summe) : 0;
+                    block.appendChild(el('div', { cls: 'flex items-center gap-3 mb-2' }, [
+                        el('span', { cls: 'w-48 md:w-60 font-semibold text-right', text: a }),
+                        el('div', { cls: 'bar-bg flex-grow' }, [el('div', { cls: 'bar', style: 'background:' + (n && n === max ? '#3d7c47' : '#8bb29c') + ';width:' + Math.max(pct, n ? 6 : 0) + '%' + (n ? '' : ';padding:0'), text: n ? n + ' (' + pct + ' %)' : '' })])
+                    ]));
+                });
+                inhalt.push(block);
+            } else {
+                texte.push({ nr: nr, frage: it.text });
+            }
+        });
+        texte.forEach(function (t) {
+            var liste = (ex.texte || []).filter(function (x) { return x.nr === t.nr; });
+            var grid = el('div', { cls: 'grid sm:grid-cols-2 lg:grid-cols-3 gap-3' });
+            if (!liste.length) grid.appendChild(el('p', { cls: 'text-gray-500', text: 'Noch keine Antworten.' }));
+            liste.forEach(function (x) { grid.appendChild(el('div', { cls: 'karte text-base md:text-lg', text: x.text })); });
+            inhalt.push(el('div', { cls: 'mt-8' }, [el('p', { cls: 'text-lg md:text-xl font-bold mb-3' }, [el('span', { cls: 'text-primary mr-1', text: t.nr + '.' }), t.frage]), grid]));
+        });
+        inhalt.push(el('p', { cls: 'text-sm text-gray-500 mt-6', text: 'Antworten ohne Namen. Die Namen stehen nur in der Google-Tabelle.' }));
+        inhalt.push(el('div', { cls: 'mt-4 flex justify-end' }, [knopf('Beenden', function () { if (confirm('Exit Ticket schließen? Danach kann niemand mehr abgeben.')) steuern('ende'); }, 'sek', 'flag')]));
+        zeige(karte(inhalt));
+    }
+
+    function tafelEnde(s, e) {
+        if (tafel.ansicht === 'ende') return;
+        tafel.ansicht = 'ende';
+        zeige(karte([
+            el('h2', { cls: 'text-3xl font-black mb-2', text: 'Runde beendet' }),
+            el('p', { cls: 'text-gray-600', text: 'Alle Antworten stehen mit Namen im Tab „Antworten“ der Google-Tabelle.' }),
+            el('div', { cls: 'mt-6 flex gap-3 flex-wrap' }, [
+                knopf('Exit Ticket wieder öffnen', function () { steuern('exit'); }, 'sek', 'ticket'),
+                knopf('Neue Sitzung', function () { steuern('start'); }, null, 'rotate-ccw')
+            ])
+        ]));
+    }
+
+    if (TAFEL) tafelStart(); else schuelerStart();
+})();
+</script>
+</body>
+</html>
