@@ -6,6 +6,7 @@
     <title>EduApp: Quiz &amp; Exit Ticket</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@1.45.0/dist/umd/lucide.min.js"></script>
+    <script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -165,6 +166,8 @@
     function schuelerStart() {
         document.getElementById('kopfTitel').textContent = 'Quiz & Exit Ticket';
         var g = lsGet('live_login', null);
+        var qrCode = (params.get('code') || '').replace(/\D/g, '').slice(0, 4);
+        if (g && g.name && qrCode && qrCode !== g.code) { lsSet('live_login', { code: '', name: g.name }); g = null; }
         if (g && g.code && g.name) beitreten(g.code, g.name, null);
         else anmeldung('');
     }
@@ -175,6 +178,8 @@
         var name = el('input', { cls: 'field', placeholder: 'Vor- und Nachname', id: 'inName', maxlength: '40', autocomplete: 'name' });
         var alt = lsGet('live_login', null);
         if (alt && alt.name) name.value = alt.name;
+        var codeAusLink = (params.get('code') || '').replace(/\D/g, '').slice(0, 4);
+        if (codeAusLink) code.value = codeAusLink;
         var info = el('p', { cls: 'text-sm font-semibold min-h-[1.25rem] text-red-700', text: text || '' });
         var los = knopf('Los geht’s', function () {
             var c = code.value.replace(/\D/g, ''), n = name.value.trim();
@@ -190,7 +195,7 @@
             el('label', { cls: 'block font-bold mb-1 mt-4', 'for': 'inName', text: 'Name' }), name,
             el('div', { cls: 'mt-5 flex items-center gap-3 flex-wrap' }, [los, info])
         ])]));
-        code.focus();
+        (code.value ? name : code).focus();
     }
 
     function beitreten(code, name, ui) {
@@ -440,10 +445,7 @@
         if (B.codeZeigen) {
             teile.push(karte([
                 el('div', { cls: 'flex items-center justify-between gap-6 flex-wrap' }, [
-                    el('div', {}, [
-                        el('p', { cls: 'text-lg text-gray-600', text: 'Öffne auf deinem Gerät:' }),
-                        el('p', { cls: 'text-2xl md:text-4xl font-black text-primary break-all', text: (location.origin + location.pathname).replace(/^https?:\/\//, '') })
-                    ]),
+                    qrBlock(d.code),
                     el('div', { cls: 'text-center' }, [el('p', { cls: 'text-lg text-gray-600', text: 'Code' }), el('p', { cls: 'text-6xl md:text-8xl font-black tracking-widest leading-none', text: d.code })])
                 ])
             ], 'mb-5'));
@@ -463,6 +465,26 @@
         var y = window.scrollY;
         zeige(el('div', {}, teile), !erstes);
         if (!erstes) window.scrollTo(0, y);
+    }
+
+    function schuelerLink(code) { return location.origin + location.pathname + '?code=' + encodeURIComponent(code); }
+    function qrBlock(code) {
+        var link = schuelerLink(code);
+        var box = el('div', { cls: 'flex items-center gap-5' });
+        var bild = el('div', { cls: 'bg-white rounded-2xl p-2 border-2 border-light w-48 h-48 md:w-64 md:h-64 flex-shrink-0', role: 'img', 'aria-label': 'QR-Code zur Schülerseite mit Code ' + code });
+        if (window.qrcode) {
+            var q = qrcode(0, 'M');
+            q.addData(link);
+            q.make();
+            bild.innerHTML = q.createSvgTag({ cellSize: 6, margin: 0, scalable: true }); // erzeugt nur eigenes SVG, keine fremden Daten
+            var svg = bild.querySelector('svg'); if (svg) { svg.setAttribute('width', '100%'); svg.setAttribute('height', '100%'); svg.setAttribute('aria-hidden', 'true'); }
+        } else {
+            bild.className = 'text-base font-bold text-primary break-all max-w-xs';
+            bild.textContent = link.replace(/^https?:\/\//, '');
+        }
+        box.appendChild(bild);
+        box.appendChild(el('p', { cls: 'text-lg md:text-xl text-gray-600 max-w-[12rem]', text: 'Scanne den QR-Code mit deinem Gerät.' }));
+        return box;
     }
 
     function kennzahl(ic, label, wert) {
