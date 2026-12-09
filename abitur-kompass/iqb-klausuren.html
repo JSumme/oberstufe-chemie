@@ -17,7 +17,7 @@
 
             <p class="text-sm text-gsis-dark/80 max-w-3xl">
                 Zu jeder Klausur siehst du die passenden GSIS-Unterthemen, deinen Lernstand darin und einen Bearbeitungshinweis.
-                Über „Aufgabe öffnen“ gelangst du direkt zur Klausur im IQB-Aufgabenpool.
+                Über „Aufgabe öffnen“ gelangst du direkt zur Klausur im IQB-Aufgabenpool. Das PDF enthält auch den Erwartungshorizont.
             </p>
 
             <!-- Allgemeiner Bearbeitungshinweis -->
@@ -40,7 +40,13 @@
                         <p class="text-xs sm:text-sm text-gsis-dark/80">Wenn eine Teilaufgabe nach einem Begriff fragt, der nicht in eurer Lernzielübersicht steht (z. B. <em>Thermoplaste, Duroplaste und Elastomere</em> oder die <em>Nernst-Gleichung</em>), schaut euch den Erwartungshorizont direkt als Ergänzung an, statt lange danach zu suchen.</p>
                     </li>
                 </ol>
+                <p class="mt-4 rounded-xl bg-white border-2 border-gsis-gold p-4 text-sm text-gsis-dark">
+                    <strong>Vor jeder Aufgabe:</strong> Lies zuerst den Kasten <strong>„Das wird NICHT von dir erwartet“</strong> auf der jeweiligen Karte.
+                    Dort steht, welche Teile über unser Curriculum hinausgehen. Diese Teile musst du nicht lösen können – schau sie dir höchstens im Erwartungshorizont an.
+                </p>
             </aside>
+
+            <div class="no-print flex flex-wrap items-center gap-2" role="group" aria-label="Klausuren nach Themenbereich filtern" id="exam-category-filter"></div>
 
             <div class="no-print flex flex-wrap items-center justify-between gap-2">
                 <span id="exam-summary" class="text-xs font-bold text-gsis-dark/70"></span>
@@ -53,7 +59,16 @@
 
     <script>
         const openExams = new Set();
-        const allExamsOpen = () => examHints.every(e => openExams.has(e.id));
+        let examCategory = 'all'; // Filter nach übergeordnetem Thema
+
+        const examCategories = e => new Set(examTopics(e).map(t => t.category));
+        const visibleExams = () => examHints.filter(e => examCategory === 'all' || examCategories(e).has(examCategory));
+        const allExamsOpen = () => visibleExams().every(e => openExams.has(e.id));
+
+        function setExamCategory(category) {
+            examCategory = category;
+            renderPage();
+        }
 
         function toggleExam(id) {
             if (openExams.has(id)) openExams.delete(id); else openExams.add(id);
@@ -61,8 +76,8 @@
         }
 
         function toggleAllExams() {
-            if (allExamsOpen()) openExams.clear();
-            else examHints.forEach(e => openExams.add(e.id));
+            const allOpen = allExamsOpen();
+            visibleExams().forEach(e => (allOpen ? openExams.delete(e.id) : openExams.add(e.id)));
             renderPage();
         }
 
@@ -70,6 +85,7 @@
         function openExamFromHash() {
             const id = decodeURIComponent(location.hash.slice(1));
             if (!examHints.some(e => e.id === id)) return;
+            examCategory = 'all';
             openExams.add(id);
             renderPage();
             const card = $(`exam-${id}`);
@@ -95,7 +111,19 @@
             const open = openExams.has(e.id);
             const topics = examTopics(e);
             const s = stats(topics);
-            const hint = escapeHtml(e.hint).replace(/(Teilaufgaben? \d+)/g, '<strong>$1</strong>');
+            const bold = text => escapeHtml(text).replace(/(Teilaufgaben? \d+)/g, '<strong>$1</strong>');
+            const hint = bold(e.hint);
+            const notExpectedBox = e.notExpected.length
+                ? `<div class="flex-1 rounded-xl border-2 border-gsis-gold bg-gsis-gold/10 p-3.5">
+                       <div class="text-xs font-bold uppercase tracking-wider text-gsis-dark mb-1.5">Das wird NICHT von dir erwartet</div>
+                       <ul class="list-disc pl-5 space-y-1 text-sm text-gsis-dark">${e.notExpected.map(item => `<li>${bold(item)}</li>`).join('')}</ul>
+                   </div>`
+                : `<div class="flex-1 rounded-xl border border-gsis-green/40 bg-gsis-ice/50 p-3 text-sm font-semibold text-gsis-dark">
+                       Diese Aufgabe deckt sich vollständig mit eurem Lernzielkatalog – alle Teilaufgaben werden erwartet.
+                   </div>`;
+            const badge = e.badge
+                ? `<span class="inline-block mb-1 ml-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-gsis-dark text-white">${escapeHtml(e.badge)}</span>`
+                : '';
             const pdfLink = e.url
                 ? `<a href="${e.url}" target="_blank" rel="noopener" class="no-print inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gsis-green text-white text-xs font-bold hover:bg-gsis-dark transition-colors">
                        Aufgabe öffnen (IQB, PDF)
@@ -110,7 +138,7 @@
                                 class="flex-1 min-w-0 flex items-center gap-4 text-left group">
                             <svg class="w-5 h-5 text-gsis-dark shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                             <div class="min-w-0 flex-1">
-                                <span class="inline-block mb-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-gsis-ice text-gsis-green">${escapeHtml(e.source)}</span>
+                                <span class="inline-block mb-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-gsis-ice text-gsis-green">${escapeHtml(e.source)}</span>${badge}
                                 <h3 class="text-base sm:text-lg font-bold text-gsis-dark group-hover:text-gsis-green transition-colors">${escapeHtml(e.title)}</h3>
                                 <div class="mt-2 max-w-xs">
                                     <div class="flex items-center justify-between text-[11px] font-bold text-gsis-dark/70 mb-1">
@@ -120,7 +148,11 @@
                                 </div>
                             </div>
                         </button>
-                        <div class="shrink-0 pl-9 sm:pl-0">${pdfLink}</div>
+                    </div>
+                    <!-- Erst lesen, was nicht erwartet wird, dann die Aufgabe öffnen -->
+                    <div class="px-4 sm:px-5 pb-4 sm:pb-5 flex flex-col lg:flex-row lg:items-start gap-3">
+                        ${notExpectedBox}
+                        <div class="shrink-0">${pdfLink}</div>
                     </div>
                     <div id="exam-body-${e.id}" class="${open ? '' : 'hidden'} border-t border-gsis-ice p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-3 gap-4">
                         <div class="space-y-2">
@@ -140,11 +172,24 @@
                 </article>`;
         }
 
+        function renderCategoryFilter() {
+            const chip = (key, label, count) => `
+                <button type="button" onclick="setExamCategory('${key}')" aria-pressed="${examCategory === key}"
+                        class="px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${examCategory === key
+                            ? 'bg-gsis-green border-gsis-green text-white'
+                            : 'bg-white border-gsis-sage/70 text-gsis-dark hover:border-gsis-green'}">
+                    ${escapeHtml(label)} (${count})
+                </button>`;
+            $('exam-category-filter').innerHTML = chip('all', 'Alle Themenbereiche', examHints.length) +
+                categoryOrder.map(cat => chip(cat, cat, examHints.filter(e => examCategories(e).has(cat)).length)).join('');
+        }
+
         function renderPage() {
-            const iqbCount = examHints.filter(e => e.url).length;
-            $('exam-summary').textContent = `${cap(num(iqbCount))} IQB-Klausuren und ein Zusatzmaterial`;
+            const exams = visibleExams();
+            renderCategoryFilter();
+            $('exam-summary').textContent = `${cap(num(exams.length))} ${plural(exams.length, 'Aufgabe', 'Aufgaben')} angezeigt`;
             $('exam-toggle-all').textContent = allExamsOpen() ? 'Alle zuklappen' : 'Alle aufklappen';
-            $('exam-list').innerHTML = examHints.map(examCardHtml).join('');
+            $('exam-list').innerHTML = exams.map(examCardHtml).join('');
         }
 
         window.addEventListener('hashchange', openExamFromHash);

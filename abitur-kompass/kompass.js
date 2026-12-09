@@ -255,46 +255,40 @@ const curriculumTopics = [
 
 // =====================================================================
 // DATEN: IQB-Übungsklausuren mit Zuordnung zu den Unterthemen
-// url: PDF im IQB-Aufgabenpool (Aufgabe, Material und Erwartungshorizont)
+// url:         PDF im IQB-Aufgabenpool (Aufgabe, Material und Erwartungshorizont)
+// notExpected: Was NICHT von den Schülerinnen und Schülern erwartet wird
+//              (leer = Aufgabe deckt sich vollständig mit dem Lernzielkatalog)
+// badge:       optionaler Warnhinweis, z. B. zum Anforderungsniveau
 // =====================================================================
 const IQB_PDF = 'https://www.iqb.hu-berlin.de/media/exercise_files/Abituraufgaben_CHEMIE/';
+const IQB_BEISPIEL = 'https://www.iqb.hu-berlin.de/media/exercise_files/Beispielaufgaben_-_Chemie/';
 
 const examHints = [
+    // ---------- Naturstoffe ----------
     {
-        id: 'iqb-gruener-wasserstoff',
-        title: '„Grüner Wasserstoff“ als Energieträger',
+        id: 'iqb-antikoerper',
+        title: 'Antikörpertherapie',
         source: 'IQB 2026',
-        url: IQB_PDF + '2026ENREmg3_Aufgabe.pdf',
-        relatedTopicIds: ['elektrolyse', 'redox-grundlagen', 'galvanische-zellen'],
-        focus: 'Ideal zum Üben von Elektrolyse-Grundlagen, Elektrodenreaktionen, Zellspannungen und dem Donator-Akzeptor-Prinzip.',
-        hint: 'Lasst euch in Teilaufgabe 3 nicht vom Begriff Überspannung verwirren – die Werte stehen in Material 3 und werden einfach auf die Standardpotenziale addiert. In Teilaufgabe 4 reicht es, bekannte Einflussfaktoren wie Konzentration und Elektrodenmaterial zu nennen.'
+        url: IQB_PDF + '2026GNNFmg1_Aufgabe.pdf',
+        relatedTopicIds: ['proteine'],
+        focus: 'Vier Strukturebenen von Proteinen an einem Modell analysieren, Dipeptidbildung als Kondensation formulieren, Wechselwirkungen zwischen Aminosäureresten beschreiben.',
+        hint: 'Teilaufgabe 2 entspricht genau eurem Lernziel zur Peptidbindung. In Teilaufgabe 4 geht es um Denaturierung: Überlegt, welche Wechselwirkungen durch Temperatur bzw. pH-Wert gestört werden.',
+        notExpected: [
+            'Biologisches Fachwissen zu Immunsystem und Antikörpern – alles Nötige steht im Material.'
+        ]
     },
     {
-        id: 'iqb-fischernetze',
-        title: 'Fischernetze',
-        source: 'IQB 2025',
-        url: IQB_PDF + '2025ENOKmg5_Aufgabe.pdf',
-        relatedTopicIds: ['kunststoffe', 'reaktionsmechanismen', 'proteine'],
-        focus: 'Sehr gute Übung für funktionelle Gruppen, Polykondensation (Polyamide/Polyester), Struktur-Eigenschafts-Beziehungen (Wasserstoffbrücken, Wasserlöslichkeit) und ökologische Bewertungen.',
-        hint: 'Der detaillierte Mechanismus der nucleophilen Substitution (Teilaufgabe 1) lässt sich direkt aus der vorgegebenen Abbildung 2 ablesen. Für Teilaufgabe 3 müsst ihr die drei Kunststoffklassen (Thermoplaste, Duroplaste, Elastomere) kurz wiederholen bzw. im Tafelwerk nachschlagen.'
-    },
-    {
-        id: 'iqb-ethansaeureethylester',
-        title: 'Ethansäureethylester (Ethylethanoat)',
+        id: 'iqb-suesser-genuss',
+        title: 'Süßer Genuss ohne Reue?',
         source: 'IQB 2026',
-        url: IQB_PDF + '2026ENEKGmg3_Aufgabe.pdf',
-        relatedTopicIds: ['chemisches-gleichgewicht', 'mwg-le-chatelier', 'reaktionsgeschwindigkeit', 'fette'],
-        focus: 'Perfekte Trainingsaufgabe für das chemische Gleichgewicht, Berechnungen mit dem Massenwirkungsgesetz (Kc), das Prinzip von Le Chatelier, Siedetemperaturen und Reaktionsgeschwindigkeiten.',
-        hint: 'In Teilaufgabe 6 taucht die Ionenäquivalentleitfähigkeit auf – nutzt einfach die Werte aus Tabelle 2: Je größer der Zahlenwert eines Ions, desto besser leitet es den Strom (sinkt die Konzentration gut leitender OH⁻-Ionen, sinkt die Gesamtleitfähigkeit).'
-    },
-    {
-        id: 'iqb-reinstsilber',
-        title: 'Elektrolytische Herstellung von Reinstsilber',
-        source: 'IQB 2026',
-        url: IQB_PDF + '2026ENREmg22025_Aufgabe.pdf',
-        relatedTopicIds: ['elektrolyse', 'spannungsreihe', 'mwg-le-chatelier'],
-        focus: 'Trainiert intensiv Elektrolyse-Vorgänge, die elektrochemische Spannungsreihe, das Prinzip von Le Chatelier und Berechnungen mit dem Faraday-Gesetz.',
-        hint: 'In Teilaufgabe 3 wird die Nernst-Gleichung verlangt. Schaut sie euch in der Formelsammlung an: Es geht hier nur um die qualitative Aussage „Sinkt die Ionenkonzentration, sinkt auch das Elektrodenpotenzial“.'
+        url: IQB_PDF + '2026GNNFmg2_Aufgabe.pdf',
+        relatedTopicIds: ['kohlenhydrate', 'reaktionsgeschwindigkeit'],
+        focus: 'Glycosidische Bindungen, Hydrolyse von Saccharose mit Strukturformeln, Nachweis reduzierender Zucker (Benedict-Probe) und mittlere Reaktionsgeschwindigkeit aus einem Diagramm.',
+        hint: 'Teilaufgabe 2: Saccharose wirkt nicht reduzierend – erst nach der Hydrolyse fällt die Benedict- bzw. Fehling-Probe positiv aus. Teilaufgabe 3: Die mittlere Geschwindigkeit ist die Steigung der Sekante über die ersten 30 Minuten.',
+        notExpected: [
+            'Der Aufbau des Kupfer-Komplexes im Benedict-Reagenz (Komplexchemie).',
+            'Medizinisches Wissen zu Diabetes – die Bewertung in Teilaufgabe 4 stützt sich nur auf das Material.'
+        ]
     },
     {
         id: 'iqb-parfueme',
@@ -303,7 +297,57 @@ const examHints = [
         url: IQB_PDF + '2025GNOKmg2_Aufgabe.pdf',
         relatedTopicIds: ['reaktionsmechanismen', 'fette', 'kohlenhydrate'],
         focus: 'Sehr gut machbare Aufgabe zu Estersynthese, Löslichkeit, Wasserstoffbrücken, Nachweisreaktionen (Bromwasser, Fehling-Probe) und Nachhaltigkeitsbewertungen.',
-        hint: 'Alle Inhalte decken sich nahezu vollständig mit eurem Curriculum; lediglich die Verknüpfung zwischen Molekülbau und Flüchtigkeit (Verdunstung) muss sauber über die zwischenmolekularen Wechselwirkungen begründet werden.'
+        hint: 'Die Verknüpfung zwischen Molekülbau und Flüchtigkeit (Verdunstung) muss sauber über die zwischenmolekularen Wechselwirkungen begründet werden.',
+        notExpected: []
+    },
+    // ---------- Organik ----------
+    {
+        id: 'iqb-halogenierte-kw',
+        title: 'Halogenierte Kohlenwasserstoffe – nicht nur in Kühlschränken!',
+        source: 'IQB 2026',
+        url: IQB_PDF + '2026GNOKmg4_Aufgabe.pdf',
+        relatedTopicIds: ['reaktionsmechanismen'],
+        focus: 'Radikalische Substitution am Beispiel Brommethan: Mechanismus mit Strukturformeln, Benennung der Einzelschritte, Siedetemperaturen über zwischenmolekulare Wechselwirkungen.',
+        hint: 'Teilaufgabe 3 läuft genau wie Alkan + Brom aus dem Unterricht: Startreaktion, Kettenfortpflanzung, Kettenabbruch. Das Nebenprodukt Ethan entsteht in einem Abbruchschritt.',
+        notExpected: []
+    },
+    {
+        id: 'iqb-gelee-royale',
+        title: 'Gelée royale – Nur Futter für die Bienenköniginnen?',
+        source: 'IQB 2025',
+        url: IQB_PDF + '2025GNOKmg6_Aufgabe.pdf',
+        relatedTopicIds: ['reaktionsmechanismen', 'fette', 'redox-grundlagen'],
+        focus: 'Funktionelle Gruppen und Wasserlöslichkeit, Bromwasserprobe, elektrophile Addition als Mechanismus, Redoxreaktionen mit Oxidationszahlen.',
+        hint: 'Die Entfärbung von Bromwasser zeigt eine C=C-Doppelbindung an. Der Mechanismus in Teilaufgabe 3 ist die elektrophile Addition über das Bromonium-Ion – wie bei Alken + Brom im Unterricht.',
+        notExpected: [
+            'Wissen über Bienen oder Ernährungsphysiologie – die Diskussion in Teilaufgabe 4 stützt sich nur auf die Materialien.'
+        ]
+    },
+    {
+        id: 'iqb-gummistiefel',
+        title: 'Gummistiefel – heute wieder modern',
+        source: 'IQB 2026',
+        url: IQB_PDF + '2026GNOKmg1_Aufgabe.pdf',
+        relatedTopicIds: ['reaktionsmechanismen', 'kunststoffe'],
+        focus: 'Elektrophile Addition von Chlorwasserstoff an Ethin, Kunststoffklassen, Vernetzung (Vulkanisation) und Weichmacher auf Teilchenebene.',
+        hint: 'Teilaufgabe 1 überträgt die elektrophile Addition auf eine Dreifachbindung und HCl statt Brom – das Prinzip (elektrophiler Angriff, Zwischenstufe, nucleophiler Angriff) bleibt gleich.',
+        notExpected: [
+            'Die Einteilung in Thermoplaste, Duroplaste und Elastomere steht nicht in eurem Lernzielkatalog – kurz nachschlagen bzw. im Erwartungshorizont ansehen.',
+            'Der aromatische Ring im Weichmacher-Molekül (DOTP) spielt für die Lösung keine Rolle.'
+        ]
+    },
+    {
+        id: 'iqb-fischernetze',
+        title: 'Fischernetze',
+        source: 'IQB 2025',
+        url: IQB_PDF + '2025ENOKmg5_Aufgabe.pdf',
+        relatedTopicIds: ['kunststoffe', 'reaktionsmechanismen', 'proteine'],
+        focus: 'Sehr gute Übung für funktionelle Gruppen, Polykondensation (Polyamide/Polyester), Struktur-Eigenschafts-Beziehungen (Wasserstoffbrücken, Wasserlöslichkeit) und ökologische Bewertungen.',
+        hint: 'Der Mechanismus in Teilaufgabe 1 lässt sich direkt aus der vorgegebenen Abbildung 2 ablesen.',
+        notExpected: [
+            'Die nucleophile Substitution als auswendig gelernter Mechanismus – sie wird aus Abbildung 2 abgeleitet.',
+            'Die Kunststoffklassen Thermoplaste, Duroplaste und Elastomere (Teilaufgabe 3) – kurz nachschlagen.'
+        ]
     },
     {
         id: 'iqb-zahnbuersten',
@@ -312,7 +356,191 @@ const examHints = [
         url: IQB_PDF + '2026GNOKmg3_Aufgabe.pdf',
         relatedTopicIds: ['kunststoffe', 'reaktionsmechanismen'],
         focus: 'Gut geeignet zum Üben von Polykondensation, Struktur-Eigenschafts-Beziehungen bei Polyamiden und der Auswertung von Diagrammen.',
-        hint: 'Wie bei der Aufgabe „Fischernetze“ wird in Teilaufgabe 1 die Einteilung in Thermoplaste, Duroplaste und Elastomere abgefragt. Außerdem ist bei der molaren Masse von Polymeren (Teilaufgabe 3) nur wichtig zu wissen, dass sie ein Maß für die Kettenlänge der Moleküle ist.'
+        hint: 'Wie bei „Fischernetze“ wird in Teilaufgabe 1 die Einteilung der Kunststoffklassen abgefragt.',
+        notExpected: [
+            'Die Kunststoffklassen Thermoplaste, Duroplaste und Elastomere – kurz nachschlagen.',
+            'Die molare Masse von Polymeren (Teilaufgabe 3) genauer als „Maß für die Kettenlänge der Moleküle“.'
+        ]
+    },
+    // ---------- Gleichgewichtsreaktionen ----------
+    {
+        id: 'iqb-doebereiner',
+        title: 'Das Döbereiner-Feuerzeug – eines der ersten modernen Feuerzeuge',
+        source: 'IQB 2026',
+        url: IQB_PDF + '2026GNEKGmg22025_Aufgabe.pdf',
+        relatedTopicIds: ['katalyse', 'reaktionsgeschwindigkeit'],
+        focus: 'Wirkung des Platin-Katalysators auf Teilchenebene, Energiediagramm mit Aktivierungsenergie und Einfluss der Säurekonzentration auf die Reaktionsgeschwindigkeit.',
+        hint: 'Teilaufgabe 3: Der Platinschwamm setzt die Aktivierungsenergie herab, deshalb zündet das Gemisch ohne Funken. Teilaufgabe 4: Höhere Konzentration bedeutet mehr wirksame Zusammenstöße (Stoßtheorie).',
+        notExpected: [
+            'Die Berechnung der Reaktionsenthalpie aus Standardbildungsenthalpien (Satz von Hess) in Teilaufgabe 1 – diesen Teil im Erwartungshorizont nachvollziehen. Das Energiediagramm mit Aktivierungsenergie wird dagegen erwartet.',
+            'Das molare Volumen idealer Gase (Teilaufgabe 2) – der Wert steht in der Formelsammlung.'
+        ]
+    },
+    {
+        id: 'iqb-ethansaeureethylester',
+        title: 'Ethansäureethylester (Ethylethanoat)',
+        source: 'IQB 2026',
+        url: IQB_PDF + '2026ENEKGmg3_Aufgabe.pdf',
+        relatedTopicIds: ['chemisches-gleichgewicht', 'mwg-le-chatelier', 'reaktionsgeschwindigkeit', 'fette'],
+        focus: 'Perfekte Trainingsaufgabe für das chemische Gleichgewicht, Berechnungen mit dem Massenwirkungsgesetz (Kc), das Prinzip von Le Chatelier, Siedetemperaturen und Reaktionsgeschwindigkeiten.',
+        hint: 'In Teilaufgabe 6 nutzt ihr einfach die Werte aus Tabelle 2: Je größer der Zahlenwert eines Ions, desto besser leitet es den Strom (sinkt die Konzentration gut leitender OH⁻-Ionen, sinkt die Gesamtleitfähigkeit).',
+        notExpected: [
+            'Die Ionenäquivalentleitfähigkeit als eigenes Konzept – es genügt, die Tabellenwerte zu vergleichen.'
+        ]
+    },
+    // ---------- Protonenübergänge ----------
+    {
+        id: 'iqb-benzoesaeure',
+        title: 'Mit Benzoesäure konservierte Nordseekrabben',
+        source: 'IQB 2025',
+        url: IQB_PDF + '2025GNSBmg1_Aufgabe.pdf',
+        relatedTopicIds: ['broensted', 'saeure-base-konstanten', 'titration'],
+        focus: 'Brönsted-Konzept, Vergleich von Säurestärken über pKs-Werte, Säure-Base-Titration mit Indikator und Gehaltsberechnung sowie Esterhydrolyse.',
+        hint: 'Teilaufgabe 1: Je kleiner der pKs-Wert, desto stärker die Säure – damit lässt sich die Herstellung im Labor begründen. Teilaufgabe 3: Die Hydrolyse ist die Umkehrung der Estersynthese.',
+        notExpected: [
+            'Wissen über den Benzolring (Aromaten) – betrachtet nur die Carboxy-, Hydroxy- und Estergruppe.'
+        ]
+    },
+    {
+        id: 'iqb-e338',
+        title: 'E 338 – ein vielfach verwendeter Lebensmittelzusatzstoff',
+        source: 'IQB 2025',
+        url: IQB_PDF + '2025GNSBmg3_Aufgabe.pdf',
+        relatedTopicIds: ['broensted', 'titration', 'redox-grundlagen'],
+        focus: 'Protolysestufen der Phosphorsäure, Ampholyte, Titration von Cola mit Gehaltsberechnung und eine Redoxreaktion über Oxidationszahlen.',
+        hint: 'Teilaufgabe 2: Das Dihydrogenphosphat-Ion kann ein Proton abgeben und aufnehmen – es ist ein Ampholyt. Teilaufgabe 3: Überlegt, welches gelöste Gas in Cola die Titration verfälschen würde.',
+        notExpected: [
+            'Vorwissen zur Phosphorchemie – alle Stoffe und Reaktionen stehen im Material.'
+        ]
+    },
+    {
+        id: 'iqb-methansaeure-entkalker',
+        title: 'Methansäure in Entkalkungsmitteln mit Farbindikator',
+        source: 'IQB 2026',
+        url: IQB_PDF + '2026ENSBmg1_Aufgabe.pdf',
+        relatedTopicIds: ['saeure-base-konstanten', 'ph-starke-saeuren', 'titration'],
+        focus: 'Zuordnung von Säuren und Basen über Indikatorfarbe, Titrationskurven starker und schwacher Säuren, pH-Berechnung einer schwachen Säure und Stoffmengenberechnungen.',
+        hint: 'Teilaufgabe 3: Am Halbäquivalenzpunkt gilt pH = pKs – daran unterscheidet ihr die Kurven von Methansäure und Propansäure. Teilaufgabe 5: Kalk ist Calciumcarbonat.',
+        notExpected: [
+            'Die Henderson-Hasselbalch-Gleichung.',
+            'Das Löslichkeitsprodukt – Calciumcarbonat wird nur als „schwerlöslich“ beschrieben.',
+            'Farbstoffchemie oder Lichtabsorption – Methylorange ist hier nur ein Säure-Base-Indikator.'
+        ]
+    },
+    {
+        id: 'iqb-milchsaeure-puffer',
+        title: 'Milchsäure-Lactat-Puffer in harnstoffhaltigen Cremes',
+        source: 'IQB 2025',
+        url: IQB_PDF + '2025ENSBmg2_Aufgabe.pdf',
+        relatedTopicIds: ['broensted', 'saeure-base-konstanten', 'titration', 'katalyse'],
+        focus: 'Säurekonstante und Gleichgewichtslage, Titration mit Konzentrationsberechnung, Aufbau und Wirkung eines Säure-Base-Puffers sowie ein katalysierter Zerfall.',
+        hint: 'Teilaufgabe 4: Erklärt die Pufferwirkung über die beiden Teilchenarten – zugesetzte Oxonium-Ionen reagieren mit Lactat-Ionen, zugesetzte Hydroxid-Ionen mit Milchsäure-Molekülen.',
+        notExpected: [
+            'Eine Pufferberechnung mit der Henderson-Hasselbalch-Gleichung – die qualitative Erklärung mit dem pKs-Wert reicht.'
+        ]
+    },
+    {
+        id: 'iqb-versauerung-meere',
+        title: 'Kohlenstoffdioxid und die „Versauerung“ der Meere',
+        source: 'IQB 2025',
+        url: IQB_PDF + '2025GNSBmg5_Aufgabe.pdf',
+        relatedTopicIds: ['broensted', 'ph-starke-saeuren', 'mwg-le-chatelier', 'titration'],
+        focus: 'Protolyse der Kohlensäure, pH-Wert und Oxonium-Ionen-Konzentration, Prinzip von Le Chatelier am Carbonat-Gleichgewicht und eine Titration.',
+        hint: 'Teilaufgabe 3: Rechnet für beide pH-Werte die Oxonium-Ionen-Konzentration aus (c = 10^−pH) und vergleicht das Verhältnis – so prüft ihr die Aussage „150 Prozent saurer“.',
+        notExpected: [
+            'Rechnungen zum Puffersystem des Meerwassers – es wird nur qualitativ angesprochen.',
+            'Das Löslichkeitsprodukt – die Löslichkeit von CO₂ wird nur aus dem Diagramm abgelesen.'
+        ]
+    },
+    // ---------- Elektronenübergänge ----------
+    {
+        id: 'iqb-papier-batterien',
+        title: 'Papier-Batterien – ein nachhaltiger Ansatz?',
+        source: 'IQB 2026',
+        url: IQB_PDF + '2026GNREmg3_Aufgabe.pdf',
+        relatedTopicIds: ['galvanische-zellen', 'spannungsreihe', 'redox-grundlagen'],
+        focus: 'Teilreaktionen an den Polen, Donator-Akzeptor-Prinzip, Berechnung der Zellspannung, Skizze einer galvanischen Zelle und Bewertung nach den Prinzipien grüner Chemie.',
+        hint: 'Teilaufgabe 2: Zellspannung = Potenzial der Kathode minus Potenzial der Anode. Teilaufgabe 4: Vergleicht Elektroden, Elektrolyt und Trennung der Halbzellen.',
+        notExpected: [
+            'Das Löslichkeitsprodukt – das schwerlösliche Zinkhydroxid wird nur qualitativ erwähnt.',
+            'Vorwissen zur „grünen Chemie“ – die Prinzipien stehen im Material.'
+        ]
+    },
+    {
+        id: 'iqb-gruener-wasserstoff',
+        title: '„Grüner Wasserstoff“ als Energieträger',
+        source: 'IQB 2026',
+        url: IQB_PDF + '2026ENREmg3_Aufgabe.pdf',
+        relatedTopicIds: ['elektrolyse', 'redox-grundlagen', 'galvanische-zellen'],
+        focus: 'Ideal zum Üben von Elektrolyse-Grundlagen, Elektrodenreaktionen, Zellspannungen und dem Donator-Akzeptor-Prinzip.',
+        hint: 'In Teilaufgabe 3 stehen die Überspannungen in Material 3 und werden einfach auf die Standardpotenziale addiert.',
+        notExpected: [
+            'Die Überspannung als eigenes Konzept – nur die Werte aus Material 3 addieren.',
+            'Eine ausführliche Begründung in Teilaufgabe 4 – es reicht, bekannte Einflussfaktoren wie Konzentration und Elektrodenmaterial zu nennen.'
+        ]
+    },
+    {
+        id: 'iqb-versilbern',
+        title: 'Versilbern von Gegenständen',
+        source: 'IQB 2026',
+        url: IQB_PDF + '2026GNREmg52025_Aufgabe.pdf',
+        relatedTopicIds: ['elektrolyse', 'spannungsreihe', 'redox-grundlagen', 'korrosion'],
+        focus: 'Aufbau einer Elektrolysezelle und Elektrodenvorgänge, Versilbern ohne Stromquelle anhand der Spannungsreihe und das Anlaufen von Silber als Redoxreaktion.',
+        hint: 'Teilaufgabe 2: Kupfer ist unedler als Silber – Silber-Ionen werden deshalb freiwillig reduziert, wie bei euren Verdrängungsexperimenten.',
+        notExpected: [
+            'Das Löslichkeitsprodukt – Silbersulfid wird nur als schwerlöslich erwähnt.'
+        ]
+    },
+    {
+        id: 'iqb-reinstsilber',
+        title: 'Elektrolytische Herstellung von Reinstsilber',
+        source: 'IQB 2026',
+        url: IQB_PDF + '2026ENREmg22025_Aufgabe.pdf',
+        relatedTopicIds: ['elektrolyse', 'spannungsreihe', 'mwg-le-chatelier'],
+        focus: 'Trainiert intensiv Elektrolyse-Vorgänge, die elektrochemische Spannungsreihe, das Prinzip von Le Chatelier und Berechnungen mit dem Faraday-Gesetz.',
+        hint: 'In Teilaufgabe 3 wird die Nernst-Gleichung genannt. Schaut sie euch in der Formelsammlung an: Es geht nur um die Aussage „Sinkt die Ionenkonzentration, sinkt auch das Elektrodenpotenzial“.',
+        notExpected: [
+            'Rechnungen mit der Nernst-Gleichung – nur die qualitative Aussage wird gebraucht.'
+        ]
+    },
+    {
+        id: 'iqb-zink-luft',
+        title: 'Zink-Luft-Zellen – ein Oldtimer neu aufpoliert',
+        source: 'IQB 2026',
+        url: IQB_PDF + '2026ENREmg2_Aufgabe.pdf',
+        badge: 'Erhöhtes Anforderungsniveau – anspruchsvoll, eher zum Schluss bearbeiten',
+        relatedTopicIds: ['galvanische-zellen', 'elektrolyse', 'redox-grundlagen', 'broensted'],
+        focus: 'Reaktionstypen bei der Zinkgewinnung, Anode und Kathode beim Entladen, Faraday-Rechnung zur Kapazität in mAh und Vergleich mit Lithium-Ionen-Akkus.',
+        hint: 'Teilaufgabe 3: Die Ladung ist Stromstärke mal Zeit – die Kapazität in mAh ist genau diese Ladung in anderer Einheit. Rechnet über die Faraday-Gesetze auf die Zinkmasse um.',
+        notExpected: [
+            'Komplexchemie – das Zinkat-Ion [Zn(OH)₄]²⁻ kommt im Material vor, muss aber nicht erklärt werden.',
+            'Vorwissen zur Dendritenbildung – die Begründung in Teilaufgabe 4 stützt sich auf Material 4.'
+        ]
+    },
+    {
+        id: 'iqb-zink-eisen',
+        title: 'Zink und Eisen – zusammen stark gegen Rost',
+        source: 'IQB 2025 · mit Experiment',
+        url: IQB_PDF + '2025ENREfp2_Aufgabe.pdf',
+        relatedTopicIds: ['korrosion', 'spannungsreihe', 'elektrolyse'],
+        focus: 'Rosten auf Teilchenebene, Korrosionsschutz durch Verzinken mithilfe von Standardpotenzialen, Zinkgewinnung und Recycling sowie eine technische Elektrolyse.',
+        hint: 'Teilaufgabe 2: Zink ist unedler als Eisen und wird bevorzugt oxidiert – es schützt das Eisen auch an beschädigten Stellen (Opferanode). Teilaufgabe 4 ist ein Experiment: Arbeitet zu Hause mit den Ersatzbeobachtungen aus dem PDF.',
+        notExpected: [
+            'Die Durchführung des Experiments (Teilaufgabe 4) – nutzt die Ersatzbeobachtungen.',
+            'Vorwissen zur Metallurgie – das Fließdiagramm zur Zinkgewinnung entsteht aus dem Material.'
+        ]
+    },
+    {
+        id: 'iqb-offshore-windparks',
+        title: 'Offshore-Windparks',
+        source: 'IQB-Beispielaufgabe',
+        url: IQB_BEISPIEL + 'OffshoreWindparksGN_Aufgabe.pdf',
+        relatedTopicIds: ['korrosion', 'spannungsreihe', 'redox-grundlagen'],
+        focus: 'Sauerstoffkorrosion mit Teilgleichungen, Kontaktkorrosion zwischen Metallen, Opferanoden aus Zink und Bewertung eines Korrosionsschutzverfahrens.',
+        hint: 'Teilaufgabe 3: Die Zinkblöcke sind Opferanoden – zeichnet in eure Skizze den Elektronenfluss vom Zink zum Eisen ein. Teilaufgabe 2: Berühren sich zwei Metalle, korrodiert das unedlere (Lokalelement).',
+        notExpected: [
+            'Physikalische Theorie zur Benetzbarkeit von Oberflächen – in Teilaufgabe 4 reichen zwischenmolekulare Wechselwirkungen.'
+        ]
     },
     {
         id: 'gsis-korrosion-naegel',
@@ -321,7 +549,8 @@ const examHints = [
         url: null, // Arbeitsblatt aus dem Unterricht, kein Online-Link
         relatedTopicIds: ['korrosion'],
         focus: 'Dieses Arbeitsblatt passt zu 100 % zu eurem Lernzielkatalog (Lokalelemente, Teilgleichungen der Sauerstoffkorrosion, aktiver/passiver Korrosionsschutz durch Zink und Kupfer).',
-        hint: 'Nutzt dieses Arbeitsblatt als direkte Grundlage für den Bereich Korrosion, da dieses Thema in den sechs IQB-Klausuren nicht vorkommt.'
+        hint: 'Bearbeitet dieses Arbeitsblatt zuerst – danach sind die IQB-Aufgaben „Offshore-Windparks“ und „Zink und Eisen“ die passende Abiturübung zur Korrosion.',
+        notExpected: []
     }
 ];
 
