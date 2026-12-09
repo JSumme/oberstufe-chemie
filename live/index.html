@@ -67,7 +67,7 @@
        Hier die Adresse der Web-App aus Google Apps Script eintragen
        (Bereitstellen → Web-App → URL, endet auf /exec).
        Zum Testen geht auch ?api=<URL> in der Adresszeile. */
-    var SKRIPT_URL = '';
+    var SKRIPT_URL = 'https://script.google.com/macros/s/AKfycbzXab1gyp7Zf62Vi281cI3Gip8_yhyKm84nInBFljazRSXv3JwIluFScwuILaYwnjcK/exec';
 
     var params = new URLSearchParams(location.search);
     if (params.get('api')) SKRIPT_URL = params.get('api');
